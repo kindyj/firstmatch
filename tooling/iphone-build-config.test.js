@@ -55,6 +55,14 @@ test('the icon is a 1024 pixel square PNG', () => {
   assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [1024, 1024]);
 });
 
+test('the icon has no transparency, which the App Store refuses', () => {
+  const png = readFileSync(join(client_root, app_config.icon));
+
+  // The color type of a PNG: 2 is red, green and blue alone, with no table of clear colors.
+  assert.equal(png.readUInt8(25), 2);
+  assert.ok(!png.includes('tRNS'));
+});
+
 test('nothing builds for Android', () => {
   const names = properties({ eas_config, app_config }).map(([name]) => name);
 

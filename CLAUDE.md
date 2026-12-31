@@ -4,7 +4,7 @@ A game where a person writes a short list of if-then rules for a bot and never s
 
 How the repository is built is in `docs/decisions/0002-architecture.md`. Read it before designing anything. A new decision gets its own numbered file beside it. Read `GOTCHAS.md` before acting: it lists traps already hit.
 
-**What is built today:** the server (settings, the PostgreSQL layer, a health route and a readiness route), a landing page, one placeholder screen, the checks and the deploy scripts. There are no accounts.
+**What is built today:** the server (settings, the PostgreSQL layer, a health route and a readiness route), the duel engine in `shared/`, a landing page, practice against the built-in rivals, the checks and the deploy scripts. Practice runs on the device and asks the server nothing. There are no accounts.
 
 **What comes from the app standard, not from here:** accounts, sign-in, sessions, households and mail. They are being built in `kindyj/app-standards` (issue 10). Do not write another version of one: copy it in when a version of the standard has it.
 
@@ -35,7 +35,9 @@ How the repository is built is in `docs/decisions/0002-architecture.md`. Read it
 - **Times are integer milliseconds named `*_at_ms`,** in `BIGINT` columns. A number carries its unit in its name, and a boolean is an unnegated predicate: `is_open`, `has_ended`.
 - **One word per concept,** the same in the schema, the API and the screens. The words are in `GLOSSARY.md`.
 - **The landing page is for the website only.** Only `client/src/first-screen.web.ts` imports it, which an import rule checks; the iPhone app opens on its home.
-- **Dark by default, whatever the device says.** Colours come from `client/src/theme/`. Light is a choice in settings, and comes with the settings screen.
+- **Dark by default, whatever the device says.** Colours come from `useLook()` in `client/src/theme/`, which gives the chosen theme. Light is a choice in settings.
+- **What the app keeps on the device goes through `client/src/saved/`,** which reads it with a schema. Nothing else touches `localStorage` or a file.
+- **Art is shapes in `client/src/art/`,** drawn with plain views. After changing the Arcade fox, run `node tooling/make-icon.js`.
 - **The content policy allows no style or script but this site's own.** Each page is served with the hashes of what is written into it. Never add `unsafe-inline`.
 - **Tests come before the implementation,** and a change is one feature slice.
 
