@@ -45,6 +45,14 @@ test('a bot that is no longer legal is replaced, and the progress stays', () => 
   }
 });
 
+test('a part that an older version did not save costs nothing else', () => {
+  const saved = { version: 1, defeatedRivalIds: ['plodder'] };
+  assert.deepEqual(readSavedGame(JSON.stringify(saved)), {
+    ...freshGame,
+    defeatedRivalIds: ['plodder'],
+  });
+});
+
 test('a bot without rules is kept, as the player left it', () => {
   assert.deepEqual(readSavedGame(writeSavedGame({ ...freshGame, bot: [] })).bot, []);
 });

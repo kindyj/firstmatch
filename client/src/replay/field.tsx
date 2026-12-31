@@ -167,8 +167,8 @@ const styles = StyleSheet.create({
   shield: { position: 'absolute', top: -2, right: -2, bottom: -2, left: -2, borderWidth: 2 },
   bag: {
     position: 'absolute',
-    top: -4,
-    right: -4,
+    top: 0,
+    right: 0,
     minWidth: 18,
     height: 18,
     borderRadius: 9,

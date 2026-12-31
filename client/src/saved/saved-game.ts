@@ -55,12 +55,12 @@ const rivalIds = rivals.map(({ id }) => id);
 // A part that cannot be read falls back alone, so a bot made illegal by an update costs no progress.
 const savedSchema = z.object({
   version: z.literal(VERSION),
-  bot: z.unknown(),
+  bot: z.unknown().optional(),
   defeatedRivalIds: z.array(z.enum(rivalIds)).catch([]),
   seriesCount: z.int().min(0).catch(freshGame.seriesCount),
   themeId: z.enum(themeIds).catch(freshGame.themeId),
   lighting: z.enum(lightings).catch(freshGame.lighting),
-  friendBot: z.unknown(),
+  friendBot: z.unknown().optional(),
 });
 
 function readBot(candidate: unknown, limits: BotLimits): Bot | null {

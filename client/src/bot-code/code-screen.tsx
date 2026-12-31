@@ -67,7 +67,7 @@ function OwnCode() {
 }
 
 function LoadCode() {
-  const { colors, shape, font } = useLook();
+  const { colors, shape, font, lighting } = useLook();
   const { game } = useGame();
   const [text, setText] = useState('');
   const reading = text.trim() === '' ? null : readCode(text, limitsOf(game), wholeLimits);
@@ -86,7 +86,7 @@ function LoadCode() {
         autoCapitalize="characters"
         autoCorrect={false}
         spellCheck={false}
-        keyboardAppearance="dark"
+        keyboardAppearance={lighting}
         style={[
           styles.code,
           styles.input,

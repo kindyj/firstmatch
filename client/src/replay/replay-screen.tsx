@@ -2,7 +2,7 @@ import { describeRule, replayMatch, SITE } from '@firstmatch/shared';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 
-import { Piece } from '@/art';
+import { Piece, PieceTile } from '@/art';
 import { useLastSeries, type PlayedSeries } from '@/play';
 import { RuleLine } from '@/rules';
 import { practiceSettings, wholeLimits } from '@/saved';
@@ -177,7 +177,7 @@ function Legend() {
         ] as const
       ).map(([name, words]) => (
         <View key={name} style={styles.entry}>
-          <Piece name={name} size={20} />
+          <PieceTile name={name} size={18} />
           <Words size="small" tone="quiet">
             {words}
           </Words>

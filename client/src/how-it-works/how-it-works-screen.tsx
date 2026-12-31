@@ -2,7 +2,7 @@ import { SITE } from '@firstmatch/shared';
 import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { Piece, type PieceName } from '@/art';
+import { PieceTile, type PieceName } from '@/art';
 import { practiceSettings } from '@/saved';
 import { Card, Screen, Words } from '@/ui';
 
@@ -67,7 +67,7 @@ function Part({ heading, children }: { heading: string; children: ReactNode }) {
 function Fact({ piece, children }: { piece: PieceName; children: string }) {
   return (
     <View style={styles.fact}>
-      <Piece name={piece} size={34} />
+      <PieceTile name={piece} size={34} />
       <Words style={styles.words}>{children}</Words>
     </View>
   );

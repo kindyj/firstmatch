@@ -7,7 +7,7 @@ export const FRIEND_ID = 'friend';
 
 export function findOpponent(id: string, friendBot: Bot | null): Opponent | null {
   if (id === FRIEND_ID) {
-    return friendBot === null ? null : { id, name: "Your friend's bot", bot: friendBot };
+    return friendBot === null ? null : { id, name: 'Friend', bot: friendBot };
   }
   return rivals.find((rival) => rival.id === id) ?? null;
 }

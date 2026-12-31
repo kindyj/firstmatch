@@ -77,10 +77,21 @@ export function Piece({ name, size }: { name: PieceName; size: number }) {
   return <Drawing picture={pieceSets[useLook().themeId][name]} size={size} />;
 }
 
+/** The same beside words, on a piece of the field: a white turnip is not seen on a light screen. */
+export function PieceTile({ name, size }: { name: PieceName; size: number }) {
+  const { field } = useLook();
+  return (
+    <View style={[styles.tile, { backgroundColor: field.ground }]}>
+      <Piece name={name} size={size} />
+    </View>
+  );
+}
+
 export function Icon({ name, color, size }: { name: IconName; color: string; size: number }) {
   return <Drawing picture={iconOf(name, color)} size={size} />;
 }
 
 const styles = StyleSheet.create({
+  tile: { padding: 4, borderRadius: 4 },
   shape: { position: 'absolute', width: 0, height: 0, borderStyle: 'solid' },
 });
