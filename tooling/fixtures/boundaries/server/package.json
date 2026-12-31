@@ -1,0 +1,7 @@
+{
+  "name": "@firstmatch/server",
+  "dependencies": {
+    "@firstmatch/shared": "*",
+    "express": "*"
+  }
+}

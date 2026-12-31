@@ -1,0 +1,42 @@
+{
+  "name": "firstmatch",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "AGPL-3.0-only",
+  "engines": {
+    "node": ">=26 <27"
+  },
+  "workspaces": [
+    "client",
+    "server",
+    "shared"
+  ],
+  "scripts": {
+    "hooks": "node tooling/install-hooks.js",
+    "test": "node --test \"tooling/*.test.js\" && npm test --workspaces",
+    "test:race": "npm run test:race --workspace server",
+    "typecheck": "npm run typecheck --workspaces",
+    "lint": "node tooling/check-standard.js && eslint --max-warnings 0 . && prettier --check . && depcruise client server shared",
+    "format": "prettier --write .",
+    "build:web": "npm run build:web --workspace client",
+    "start": "node --env-file-if-exists=.env server/src/testing/start-local.ts"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^26.6.12",
+    "dependency-cruiser": "^18.9.1",
+    "eslint": "^10.17.0",
+    "prettier": "^3.10.3",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.77.0"
+  },
+  "overrides": {
+    "simple-plist": {
+      "plist": "^5.2.2"
+    },
+    "@expo/fingerprint": {
+      "minimatch": "^11.0.21"
+    }
+  }
+}
