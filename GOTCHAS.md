@@ -28,3 +28,7 @@ Traps already hit in the apps this one is built like. Read before acting; add on
 ## Node 26 on a machine whose default is older
 
 **When the machine's default Node is not 26, run the checks through the version manager, not with plain `npm`.** The default stays older where other projects need it, and plain `npm` then runs these checks on the wrong Node and the wrong npm. With fnm on Windows: `fnm exec --using=26 npm.cmd test` (`npm.cmd`, because fnm cannot start `npm` by that name there). (2026-12-31.)
+
+## Native modules nobody names
+
+**Name `react-native-gesture-handler`, `react-native-reanimated` and `react-native-worklets` in `client/package.json` at the versions in `node_modules/expo/bundledNativeModules.json`, even though no file imports them.** `expo-router` depends on `react-native-drawer-layout`, which needs the first two as peers, and `react-native-reanimated` needs the third, so npm installs all three anyway, at their newest versions, and the iPhone build compiles whatever is installed. `tooling/native-module-versions.test.js` fails when an installed native module is not at the version this Expo release expects. The symptom was an Xcode error in the build on Expo's service: "Define WORKLETS_STABLE_API_TARGET as a SemVer string in your native build settings to use the Worklets C++ API", with `react-native-worklets` 0.15.0 installed where 0.13.3 was expected. (2026-12-31.)
