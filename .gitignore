@@ -1,0 +1,11 @@
+node_modules/
+.env
+.env.*
+!.env.example
+*.pem
+*.pfx
+dist/
+.expo/
+data/
+.claude/settings.local.json
+.playwright-mcp/
