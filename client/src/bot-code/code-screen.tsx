@@ -1,10 +1,10 @@
-import { describeRule, encodeBot, SITE, type Bot } from '@firstmatch/shared';
+import { describeCheck, describeRule, encodeBot, SITE, type Bot } from '@firstmatch/shared';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Platform, Share, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Keyboard, Platform, Share, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { FRIEND_ID } from '@/play';
-import { describeCheck, RuleLine } from '@/rules';
+import { RuleLine } from '@/rules';
 import { limitsOf, useGame, wholeLimits } from '@/saved';
 import { useLook } from '@/theme';
 import { Button, Screen, Words } from '@/ui';
@@ -70,7 +70,15 @@ function LoadCode() {
   const { colors, shape, font, lighting } = useLook();
   const { game } = useGame();
   const [text, setText] = useState('');
-  const reading = text.trim() === '' ? null : readCode(text, limitsOf(game), wholeLimits);
+  const readingOf = (code: string) =>
+    code.trim() === '' ? null : readCode(code, limitsOf(game), wholeLimits);
+  const reading = readingOf(text);
+  const read = (code: string) => {
+    setText(code);
+    // A whole code needs no more typing, and the keyboard would stand over what to do with it.
+    const kind = readingOf(code)?.kind;
+    if (kind === 'usable' || kind === 'locked') Keyboard.dismiss();
+  };
   return (
     <>
       <Words role="heading" size="heading">
@@ -81,7 +89,7 @@ function LoadCode() {
         placeholder="Paste a bot code"
         placeholderTextColor={colors.quiet}
         value={text}
-        onChangeText={setText}
+        onChangeText={read}
         multiline
         autoCapitalize="characters"
         autoCorrect={false}
@@ -125,8 +133,6 @@ function Reading({ reading }: { reading: CodeReading }) {
   };
   return (
     <View style={styles.reading}>
-      <Words role="status">This bot has these rules:</Words>
-      <Rules bot={bot} />
       {reading.kind === 'locked' && (
         <Words tone="danger">
           {`You can play against it, and not use it as yours yet. It checks what you have not unlocked: ${reading.lockedChecks.map((check) => describeCheck(vocabulary, check)).join('; ')}.`}
@@ -136,6 +142,8 @@ function Reading({ reading }: { reading: CodeReading }) {
       {reading.kind === 'usable' && (
         <Button label="Replace my rules with these" onPress={useAsMine} />
       )}
+      <Words role="status">This bot has these rules:</Words>
+      <Rules bot={bot} />
     </View>
   );
 }

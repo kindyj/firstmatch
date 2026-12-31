@@ -76,6 +76,7 @@ export function createDuelVocabulary(settings: DuelSettings): Vocabulary {
     bagsCompared: {
       letter: 'C',
       phrase: 'my bag',
+      name: 'my bag by weight',
       comparisons: {
         lessThan: "is lighter than the rival's",
         moreThan: "is heavier than the rival's",

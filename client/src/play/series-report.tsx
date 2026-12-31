@@ -7,6 +7,7 @@ import { wholeLimits } from '@/saved';
 import { useLook } from '@/theme';
 import { Button, Card, Words } from '@/ui';
 
+import { replayAddress } from './match-address';
 import { matchToWatch } from './match-to-watch';
 import type { PlayedSeries } from './play-series';
 
@@ -16,8 +17,7 @@ export function SeriesReport({ series }: { series: PlayedSeries }) {
   const { opponent, outcome } = series;
   const offer = matchToWatch(outcome.matches);
   const offered = offer === null ? undefined : outcome.matches[offer.matchIndex];
-  const watch = (matchIndex: number) =>
-    router.push({ pathname: '/replay', params: { match: String(matchIndex + 1) } });
+  const watch = (matchIndex: number) => router.push(replayAddress(series, matchIndex));
 
   return (
     <>

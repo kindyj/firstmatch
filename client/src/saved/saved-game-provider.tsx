@@ -1,52 +1,28 @@
-import { createContext, use, useEffect, useState, type PropsWithChildren } from 'react';
+import {
+  createContext,
+  use,
+  useEffect,
+  useState,
+  useSyncExternalStore,
+  type PropsWithChildren,
+} from 'react';
 
 import type { SaveFile } from './save-file';
-import { freshGame, readSavedGame, writeSavedGame, type SavedGame } from './saved-game';
+import { createSavedGameStore, type SavedGameStore, type SavedState } from './saved-game-store';
 
-type Saved = {
-  /** Null until the device was read, which happens after the first drawing. */
-  readonly game: SavedGame | null;
-  readonly update: (change: (game: SavedGame) => SavedGame) => void;
-  /** Whether the device refuses to keep anything, as a browser set to block storage does. */
-  readonly isUnsaved: boolean;
-};
+type Saved = SavedState & Pick<SavedGameStore, 'update'>;
 
 const SavedContext = createContext<Saved | null>(null);
 
 type Props = PropsWithChildren<{ file: SaveFile }>;
 
-/** Reads the saved game once and writes it after every change. */
+/** Gives the screens the saved game, once it was read from the device. */
 export function SavedGameProvider({ file, children }: Props) {
-  const [game, setGame] = useState<SavedGame | null>(null);
-  const [isUnsaved, setIsUnsaved] = useState(false);
-  // What could not be read is never written over: it may be readable the next time.
-  const [isRead, setIsRead] = useState(false);
-
+  const [store] = useState(() => createSavedGameStore(file));
+  const state = useSyncExternalStore(store.subscribe, store.get, store.get);
   // Not while drawing: the website's pages are built where there is no storage.
-  useEffect(() => {
-    try {
-      setGame(readSavedGame(file.read()));
-      setIsRead(true);
-    } catch {
-      setIsUnsaved(true);
-      setGame(freshGame);
-    }
-  }, [file]);
-
-  useEffect(() => {
-    if (game === null || !isRead) return;
-    try {
-      file.write(writeSavedGame(game));
-      setIsUnsaved(false);
-    } catch {
-      setIsUnsaved(true);
-    }
-  }, [file, game, isRead]);
-
-  const update: Saved['update'] = (change) =>
-    setGame((current) => (current === null ? null : change(current)));
-
-  return <SavedContext value={{ game, update, isUnsaved }}>{children}</SavedContext>;
+  useEffect(store.load, [store]);
+  return <SavedContext value={{ ...state, update: store.update }}>{children}</SavedContext>;
 }
 
 export function useSaved(): Saved {

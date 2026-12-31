@@ -12,6 +12,8 @@ export type CheckDefinition = {
   /** Stands for the check in a bot code. Never changed, or codes already shared would break. */
   readonly letter: string;
   readonly phrase: string;
+  /** What a list calls the check, where its phrase alone is also another check's. */
+  readonly name?: string;
   /** The comparisons on offer, each with its words. A check with none always holds. */
   readonly comparisons?: Readonly<Partial<Record<Comparison, string>>>;
   readonly numbers?: NumberChoice;

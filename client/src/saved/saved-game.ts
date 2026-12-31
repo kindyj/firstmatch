@@ -1,6 +1,6 @@
 import {
-  checkBot,
   checksUnlockedBy,
+  createBotSchema,
   defaultDuelChallenge,
   duelLimits,
   rivals,
@@ -52,25 +52,13 @@ export function limitsOf({ defeatedRivalIds }: Pick<SavedGame, 'defeatedRivalIds
 
 const rivalIds = rivals.map(({ id }) => id);
 
-// A part that cannot be read falls back alone, so a bot made illegal by an update costs no progress.
-const savedSchema = z.object({
-  version: z.literal(VERSION),
-  bot: z.unknown().optional(),
-  defeatedRivalIds: z.array(z.enum(rivalIds)).catch([]),
-  seriesCount: z.int().min(0).catch(freshGame.seriesCount),
-  themeId: z.enum(themeIds).catch(freshGame.themeId),
-  lighting: z.enum(lightings).catch(freshGame.lighting),
-  friendBot: z.unknown().optional(),
-});
-
-function readBot(candidate: unknown, limits: BotLimits): Bot | null {
-  const verdict = checkBot(candidate, limits);
-  return verdict.isAccepted ? verdict.bot : null;
-}
-
-function isEmptyList(candidate: unknown): boolean {
-  return Array.isArray(candidate) && candidate.length === 0;
-}
+const headingSchema = z.looseObject({ version: z.literal(VERSION) });
+const partSchemas = {
+  defeatedRivalIds: z.array(z.enum(rivalIds)),
+  seriesCount: z.int().min(0),
+  themeId: z.enum(themeIds),
+  lighting: z.enum(lightings),
+};
 
 function parseJson(text: string): unknown {
   try {
@@ -81,19 +69,43 @@ function parseJson(text: string): unknown {
   }
 }
 
-/** Reads what was saved. Text that is not a saved game of this version is a fresh start. */
-export function readSavedGame(text: string | null): SavedGame {
-  const parsed = savedSchema.safeParse(text === null ? null : parseJson(text));
-  if (!parsed.success) return freshGame;
-  const { bot, defeatedRivalIds, seriesCount, themeId, lighting, friendBot } = parsed.data;
-  return {
-    bot: isEmptyList(bot) ? [] : (readBot(bot, limitsOf({ defeatedRivalIds })) ?? freshGame.bot),
-    defeatedRivalIds,
-    seriesCount,
-    themeId,
-    lighting,
-    friendBot: readBot(friendBot, wholeLimits),
+export type SavedReading = {
+  readonly game: SavedGame;
+  /** Whether all that was saved is in the game. What is not would be lost by writing over it. */
+  readonly isWhole: boolean;
+};
+
+/**
+ * Reads what was saved. Text that is not a saved game of this version is a fresh start. A part that
+ * cannot be read falls back alone, so a bot made illegal by an update costs no progress.
+ */
+export function readSavedGame(text: string | null): SavedReading {
+  if (text === null) return { game: freshGame, isWhole: true };
+  const heading = headingSchema.safeParse(parseJson(text));
+  if (!heading.success) return { game: freshGame, isWhole: false };
+  const saved = heading.data;
+  let isWhole = true;
+
+  function readPart<Part>(candidate: unknown, schema: z.ZodType<Part>, fallback: Part): Part {
+    if (candidate === undefined) return fallback;
+    const parsed = schema.safeParse(candidate);
+    if (parsed.success) return parsed.data;
+    isWhole = false;
+    return fallback;
+  }
+
+  const { defeatedRivalIds, seriesCount, themeId, lighting } = partSchemas;
+  const defeated = readPart(saved.defeatedRivalIds, defeatedRivalIds, freshGame.defeatedRivalIds);
+  const botSchema = createBotSchema(limitsOf({ defeatedRivalIds: defeated }));
+  const game: SavedGame = {
+    bot: readPart(saved.bot, z.union([z.tuple([]), botSchema]), freshGame.bot),
+    defeatedRivalIds: defeated,
+    seriesCount: readPart(saved.seriesCount, seriesCount, freshGame.seriesCount),
+    themeId: readPart(saved.themeId, themeId, freshGame.themeId),
+    lighting: readPart(saved.lighting, lighting, freshGame.lighting),
+    friendBot: readPart(saved.friendBot, createBotSchema(wholeLimits).nullable(), null),
   };
+  return { game, isWhole };
 }
 
 export function writeSavedGame(game: SavedGame): string {

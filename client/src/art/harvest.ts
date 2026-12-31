@@ -10,15 +10,25 @@ const LEAVES: Picture = [
   oval([42, 0, 16, 40], '#94db8c'),
 ];
 
-function turnip(top: string, body: string, root: string): Picture {
-  return [
-    ...LEAVES,
-    triangle('down', [36, 72, 28, 26], root),
-    oval([14, 32, 72, 54], body),
-    box([14, 32, 72, 30], top, { radius: 28 }),
-    oval([24, 40, 18, 9], '#ffffff', { turnDegrees: -25 }),
-  ];
-}
+/** Round and low, with a red top. */
+const TURNIP: Picture = [
+  ...LEAVES,
+  triangle('down', [36, 72, 28, 26], '#d9c3d8'),
+  oval([14, 32, 72, 54], CREAM),
+  box([14, 32, 72, 30], '#ee6f9f', { radius: 28 }),
+  oval([24, 40, 18, 9], '#ffffff', { turnDegrees: -25 }),
+];
+
+/** Long and pointed under one leaf, with a spark, so that its shape alone tells it from a turnip. */
+const GOLD: Picture = [
+  oval([42, 0, 16, 32], '#94db8c'),
+  triangle('down', [20, 38, 60, 60], '#ffb321'),
+  box([18, 24, 64, 20], '#ffe07a', { radius: 10 }),
+  box([36, 54, 20, 5], '#e08e12'),
+  box([46, 68, 14, 5], '#e08e12'),
+  triangle('up', [78, 4, 14, 14], '#fffbe2'),
+  triangle('down', [78, 16, 14, 14], '#fffbe2'),
+];
 
 function home(roof: string): Picture {
   return [
@@ -60,8 +70,8 @@ export const harvest: PieceSet = {
   ],
   myHome: home('#ffd34d'),
   rivalHome: home('#ff7a66'),
-  turnip: turnip('#ee6f9f', CREAM, '#d9c3d8'),
-  gold: turnip('#ffb321', '#ffe07a', '#e08e12'),
+  turnip: TURNIP,
+  gold: GOLD,
   rock: [
     oval([4, 70, 92, 24], '#35274a'),
     box([10, 28, 80, 56], '#7d6b92', { radius: 26 }),

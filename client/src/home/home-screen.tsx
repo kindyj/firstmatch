@@ -1,11 +1,10 @@
-import { rivals, SITE, type Rival } from '@firstmatch/shared';
+import { describeCheck, rivals, SITE, type Rival } from '@firstmatch/shared';
 import { useRouter } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Icon, Piece } from '@/art';
 import { FRIEND_ID } from '@/play';
 import { isRivalOpen, nextRival } from '@/progress';
-import { describeCheck } from '@/rules';
 import { useGame, wholeLimits } from '@/saved';
 import { useLook } from '@/theme';
 import { Button, Card, Screen, Words } from '@/ui';

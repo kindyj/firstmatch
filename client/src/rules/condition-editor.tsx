@@ -1,14 +1,13 @@
-import { describeCondition, type BotLimits, type Rule } from '@firstmatch/shared';
+import type { BotLimits, Rule } from '@firstmatch/shared';
 import { StyleSheet, View } from 'react-native';
 
 import { Button, IconButton, Picker } from '@/ui';
 
 import {
+  checkOptions,
   comparisonsOf,
   deleteCondition,
-  describeCheck,
   numbersFor,
-  offersOf,
   setCheck,
   setComparison,
   setNumber,
@@ -43,11 +42,7 @@ export function ConditionEditor({ rule, conditionIndex, limits, onChange }: Prop
     <View style={styles.condition}>
       <Picker
         label="Check"
-        options={offersOf(rule, vocabulary).map((id) => ({
-          id,
-          label:
-            id === check ? describeCondition(vocabulary, condition) : describeCheck(vocabulary, id),
-        }))}
+        options={checkOptions(rule, vocabulary)}
         chosen={check}
         onChoose={(id) => onChange(setCheck(rule, conditionIndex, id, vocabulary))}
       />

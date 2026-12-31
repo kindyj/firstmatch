@@ -12,6 +12,7 @@ type Props = {
   isBold?: boolean;
   isCentered?: boolean;
   numberOfLines?: number;
+  allowFontScaling?: boolean;
   role?: TextProps['role'];
   style?: TextStyle;
 };

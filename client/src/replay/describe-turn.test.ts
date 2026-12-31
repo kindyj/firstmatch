@@ -8,7 +8,7 @@ import {
   type Bot,
 } from '@firstmatch/shared';
 
-import { describeEvent, describeTurn } from './describe-turn.ts';
+import { describeEvent, describeField, describeTurn } from './describe-turn.ts';
 
 const vocabulary = createDuelVocabulary(defaultDuelChallenge.settings);
 const bot: Bot = [{ join: 'and', conditions: [{ check: 'always' }], action: 'goToTurnip' }];
@@ -50,5 +50,21 @@ test('what happened is told from the side of the player', () => {
   assert.equal(
     told({ kind: 'knockedOver', side: 'right', spilledItemCount: 1 }),
     'Magpie is knocked over and spills 1',
+  );
+});
+
+test('the field is told in words, for a person who does not see it', () => {
+  const frame = {
+    bots: {
+      left: { ...still, score: 1, bag: ['turnip', 'gold'] as const },
+      right: { ...still, score: 4, state: 'stunned' as const },
+    },
+    turnips: [3, 4],
+    gold: [7],
+    events: [],
+  };
+  assert.equal(
+    describeField(frame, 'Magpie'),
+    'You have 1 point and carry 2. Magpie has 4 points, carries 0 and is knocked over. On the field: 2 turnips, 1 gold.',
   );
 });

@@ -15,12 +15,16 @@
 
 - **Every change is kept at once.** There is no save button and no undo.
 - **A new rule goes above a last rule that always fits,** since the bot would seldom read past that one.
-- **Two checks are both called "my bag",** so the list of checks shows each as a whole condition, such as "my bag is lighter than the rival's".
+- **The list of checks names each check alone, with no comparison or number,** because choosing one keeps the comparison and number already set. Sentences call two checks "my bag", so the list calls the one that compares the two bags "my bag by weight".
+- **"Add a rule" starts from "If my bag holds at least 3, go home".** The review of this work found that this one press beats each of the first three rivals on 10 of 10 seeds. The owner has not decided whether that is too easy.
 
 ## Replays
 
 - **The speeds are half, normal, double and four times.** Scrubbing or stepping pauses.
-- **A replay lasts until the app is closed.** The series is kept in memory and is not written to the device.
+- **A replay's address holds its match:** the seed, the player's bot and the rival. It always opens that match, whatever was played or changed since, and there is no series it could lose. An address that names no match says so.
+- **A report lasts until its screen is left.** It is not written to the device.
+- **"Change your rules" opens the rule that fired where it stands now.** If that rule was changed or deleted since the match, no rule is opened.
+- **The field shrinks on a short screen,** so that it, the banner and the controls are seen without scrolling. Below 200 points wide it stops shrinking and the screen scrolls.
 
 ## Looks
 
@@ -33,7 +37,9 @@
 ## Kept on the device
 
 - **One text holds everything:** the bot, the rivals beaten, the theme, a friend's bot and the count of series. A part that cannot be read falls back alone, so a bot made illegal by an update costs no progress.
-- **When the device refuses to save, the app still plays and says so on every screen.** What could not be read is never written over.
+- **When the device refuses to save, the app still plays and says so on every screen.**
+- **Text that cannot be read whole is copied aside before anything is written over it.** The app has no way to open the copy, and only the latest is kept. If the text can be neither read nor copied, nothing is written until the app is opened again.
+- **On the iPhone a save goes to a second file, which then replaces the first.** The package deletes the old file and then moves the new one, so for a moment only the second exists, and the app reads that one if it was closed then. This was tested with a stand-in for the device's files, not on an iPhone.
 
 ## What was measured
 

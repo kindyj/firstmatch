@@ -4,6 +4,7 @@ import { StyleSheet, View, type GestureResponderEvent } from 'react-native';
 
 import { useLook } from '@/theme';
 
+import { EventMark } from './event-mark';
 import { frameAt } from './playback';
 
 type Props = { replay: Replay; frameIndex: number; onSeek: (frameIndex: number) => void };
@@ -19,11 +20,13 @@ export function ScrubBar({ replay, frameIndex, onSeek }: Props) {
 
   return (
     <View
+      accessible
       role="slider"
       aria-label="Turn"
       aria-valuemin={0}
       aria-valuemax={lastFrameIndex}
       aria-valuenow={frameIndex}
+      aria-valuetext={`${frameIndex} of ${lastFrameIndex}`}
       accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
       onAccessibilityAction={({ nativeEvent }) =>
         onSeek(frameIndex + (nativeEvent.actionName === 'increment' ? 1 : -1))
@@ -44,17 +47,9 @@ export function ScrubBar({ replay, frameIndex, onSeek }: Props) {
       </View>
       {replay.frames.flatMap(({ events }, index) =>
         events.map(({ kind, side }) => (
-          <View
-            key={`${index}-${kind}-${side}`}
-            style={[
-              styles.mark,
-              kind === 'knockedOver' ? styles.low : styles.high,
-              {
-                left: percentOf(index),
-                backgroundColor: side === 'left' ? colors.mine : colors.rival,
-              },
-            ]}
-          />
+          <View key={`${index}-${kind}-${side}`} style={[styles.mark, { left: percentOf(index) }]}>
+            <EventMark kind={kind} side={side} />
+          </View>
         )),
       )}
       <View
@@ -75,9 +70,7 @@ const styles = StyleSheet.create({
   bar: { height: 44, justifyContent: 'center', cursor: 'pointer' },
   track: { height: 12, borderWidth: 1, pointerEvents: 'none' },
   done: { height: '100%' },
-  mark: { position: 'absolute', width: 3, height: 9, marginLeft: -1, pointerEvents: 'none' },
-  high: { top: 4 },
-  low: { bottom: 4 },
+  mark: { position: 'absolute', top: 4, marginLeft: -1, pointerEvents: 'none' },
   thumb: {
     position: 'absolute',
     top: 7,

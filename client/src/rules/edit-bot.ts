@@ -1,5 +1,5 @@
 import {
-  describeCondition,
+  describeCheck,
   numbersOf,
   type Bot,
   type BotLimits,
@@ -32,11 +32,6 @@ export function defaultCondition(vocabulary: Vocabulary, check: string): Conditi
     ...(comparison !== undefined && { comparison }),
     ...(number !== undefined && { number }),
   };
-}
-
-/** A check by an example, such as "my bag holds at least 3": two checks are both called "my bag". */
-export function describeCheck(vocabulary: Vocabulary, check: string): string {
-  return describeCondition(vocabulary, defaultCondition(vocabulary, check));
 }
 
 /** A condition to add: the first check that says something and is not among those used already. */
@@ -107,6 +102,11 @@ export function offersOf(rule: Rule, vocabulary: Vocabulary): string[] {
   return Object.keys(vocabulary.checks).filter(
     (check) => isAlone || !isAlways(vocabulary, { check }),
   );
+}
+
+/** Those checks by name alone: choosing one keeps the comparison and number, so no list says them. */
+export function checkOptions(rule: Rule, vocabulary: Vocabulary) {
+  return offersOf(rule, vocabulary).map((id) => ({ id, label: describeCheck(vocabulary, id) }));
 }
 
 function changeCondition(

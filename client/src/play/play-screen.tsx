@@ -1,18 +1,17 @@
-import { checkBot, describeRule, SITE, type DuelCheck } from '@firstmatch/shared';
+import { checkBot, describeCheck, describeRule, SITE, type DuelCheck } from '@firstmatch/shared';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { Piece } from '@/art';
-import { isRivalOpen, recordSeries } from '@/progress';
-import { describeCheck, RuleLine } from '@/rules';
+import { recordSeries } from '@/progress';
+import { RuleLine } from '@/rules';
 import { limitsOf, practiceSettings, useGame } from '@/saved';
 import { Button, Card, Screen, Words } from '@/ui';
 
-import { findOpponent, FRIEND_ID, type Opponent } from './opponent';
+import { meetOpponent, type Opponent } from './opponent';
 import { playPracticeSeries, type PlayedSeries } from './play-series';
 import { SeriesReport } from './series-report';
-import { useLastSeries } from './series-provider';
 
 export const playMetadata = () => ({ title: `Play | ${SITE.name}` });
 
@@ -27,20 +26,44 @@ export function PlayScreen() {
 }
 
 function Opening({ rivalId }: { rivalId: string }) {
-  const router = useRouter();
   const { game } = useGame();
-  const opponent = findOpponent(rivalId, game.friendBot);
-  const isOpen = rivalId === FRIEND_ID || isRivalOpen(game.defeatedRivalIds, rivalId);
-  if (opponent === null || !isOpen) {
-    return (
-      <>
-        <Words>This rival is not open yet. Beat the one before it first.</Words>
-        <Button label="Your rivals" onPress={() => router.replace('/home')} />
-      </>
-    );
+  const meeting = meetOpponent(rivalId, game);
+  switch (meeting.kind) {
+    case 'ready':
+      // A key of its own, so nothing of one opponent's series is left when another is opened.
+      return <Duel key={rivalId} opponent={meeting.opponent} />;
+    case 'locked':
+      return (
+        <NoDuel
+          words={`${meeting.name} is not open yet. Beat ${meeting.nameBefore} first.`}
+          address="/home"
+          label="Your rivals"
+        />
+      );
+    case 'noFriendBot':
+      return (
+        <NoDuel
+          words="You have not loaded a friend's bot. Paste its code to play against it."
+          address="/code"
+          label="Load a friend's bot code"
+        />
+      );
+    case 'unknown':
+      return <NoDuel words="There is no such rival." address="/home" label="Your rivals" />;
   }
-  // A key of its own, so nothing of one opponent's series is left when another is opened.
-  return <Duel key={rivalId} opponent={opponent} />;
+}
+
+type NoDuelProps = { words: string; address: '/home' | '/code'; label: string };
+
+/** Says why there is nobody to play here, and where to go instead. */
+function NoDuel({ words, address, label }: NoDuelProps) {
+  const router = useRouter();
+  return (
+    <>
+      <Words>{words}</Words>
+      <Button label={label} onPress={() => router.replace(address)} />
+    </>
+  );
 }
 
 type Finished = {
@@ -52,7 +75,6 @@ type Finished = {
 function Duel({ opponent }: { opponent: Opponent }) {
   const router = useRouter();
   const { game, update } = useGame();
-  const { setSeries } = useLastSeries();
   const [isRunning, setIsRunning] = useState(false);
   const [finished, setFinished] = useState<Finished | null>(null);
   const verdict = checkBot(game.bot, limitsOf(game));
@@ -72,7 +94,6 @@ function Duel({ opponent }: { opponent: Opponent }) {
         );
         const { progress, ...news } = recordSeries(game, opponent.id, series.outcome);
         update((current) => ({ ...current, ...progress }));
-        setSeries(series);
         setFinished({ series, ...news });
         setIsRunning(false);
       }, 0);
@@ -81,7 +102,7 @@ function Duel({ opponent }: { opponent: Opponent }) {
       cancelAnimationFrame(frame);
       clearTimeout(timer);
     };
-  }, [isRunning, verdict, game, opponent, update, setSeries]);
+  }, [isRunning, verdict, game, opponent, update]);
 
   const run = () => setIsRunning(true);
   if (isRunning) {

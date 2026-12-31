@@ -1,14 +1,15 @@
 import { File, Paths } from 'expo-file-system';
 
-import type { SaveFile } from './save-file';
+import { createSafeFile } from './safe-file';
 
-const NAME = 'game.json';
+const fileCalled = (name: string) => new File(Paths.document, name);
 
-/** On the iPhone: a file in the app's own documents folder. */
-export const deviceSaveFile: SaveFile = {
-  read: () => {
-    const file = new File(Paths.document, NAME);
+/** On the iPhone: files in the app's own documents folder. */
+export const deviceSaveFile = createSafeFile({
+  read: (name) => {
+    const file = fileCalled(name);
     return file.exists ? file.textSync() : null;
   },
-  write: (text) => new File(Paths.document, NAME).writeSync(text),
-};
+  write: (name, text) => fileCalled(name).writeSync(text),
+  replace: (from, to) => fileCalled(from).moveSync(fileCalled(to), { overwrite: true }),
+});

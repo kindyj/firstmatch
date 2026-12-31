@@ -1,7 +1,7 @@
 import { SITE } from '@firstmatch/shared';
 import { useRouter } from 'expo-router';
-import type { ReactNode } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { createContext, use, useState, type ReactNode } from 'react';
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useSaved } from '@/saved';
@@ -20,31 +20,46 @@ type Props = {
   footer?: ReactNode;
 };
 
+const VisibleHeightContext = createContext(0);
+
+/** How much of a screen's content is seen without scrolling. 0 until it was measured. */
+export function useVisibleHeight(): number {
+  return use(VisibleHeightContext);
+}
+
 /** The frame of every screen. It stays empty until the saved game was read from the device. */
 export function Screen({ title, isFirst = false, children, footer }: Props) {
   const router = useRouter();
   const { colors, shape } = useLook();
   const { game, isUnsaved } = useSaved();
+  const [visibleHeight, setVisibleHeight] = useState(0);
   if (game === null) return <View style={[styles.page, { backgroundColor: colors.ground }]} />;
 
   const goBack = () => (router.canGoBack() ? router.back() : router.replace('/home'));
   return (
     <SafeAreaView style={[styles.page, { backgroundColor: colors.ground }]}>
       <PageTitle title={isFirst ? SITE.name : `${title} | ${SITE.name}`} />
-      <View style={styles.column}>
+      <KeyboardAvoidingView
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        style={styles.column}
+      >
         <View style={styles.heading}>
           {!isFirst && <IconButton icon="back" label="Back" onPress={goBack} />}
           <Words role="heading" size="title" style={styles.title}>
             {title}
           </Words>
         </View>
-        <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+        <ScrollView
+          contentContainerStyle={styles.content}
+          keyboardShouldPersistTaps="handled"
+          onLayout={({ nativeEvent }) => setVisibleHeight(nativeEvent.layout.height)}
+        >
           {isUnsaved && (
             <Words role="status" tone="danger">
               This device does not let the app save. What you do here is lost when you close it.
             </Words>
           )}
-          {children}
+          <VisibleHeightContext value={visibleHeight}>{children}</VisibleHeightContext>
         </ScrollView>
         {footer && (
           <View
@@ -56,7 +71,7 @@ export function Screen({ title, isFirst = false, children, footer }: Props) {
             {footer}
           </View>
         )}
-      </View>
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 }

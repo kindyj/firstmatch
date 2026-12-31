@@ -1,1 +1,1 @@
-export { isBeaten, isRivalOpen, nextRival, recordSeries } from './progress';
+export { isBeaten, isRivalOpen, nextRival, recordSeries } from './progress.ts';

@@ -4,7 +4,8 @@ import { Animated, Easing, Platform, StyleSheet, View } from 'react-native';
 
 import { Piece, type PieceName } from '@/art';
 import { useLook } from '@/theme';
-import { Words } from '@/ui';
+
+import { BotPiece } from './bot-piece';
 
 type Props = {
   replay: Replay;
@@ -13,10 +14,12 @@ type Props = {
   size: number;
   /** How long a step takes to draw, or 0 to jump. */
   stepDurationMs: number;
+  /** The field in words, for a screen reader. */
+  words: string;
 };
 
 /** The field as it stands in one frame of a replay. */
-export function Field({ replay, frameIndex, size, stepDurationMs }: Props) {
+export function Field({ replay, frameIndex, size, stepDurationMs, words }: Props) {
   const { field } = useLook();
   const { fieldSizeSquares, homes, rocks } = replay;
   const frame = replay.frames[frameIndex];
@@ -28,8 +31,9 @@ export function Field({ replay, frameIndex, size, stepDurationMs }: Props) {
 
   return (
     <View
+      accessible
       role="img"
-      aria-label={`The field. You have ${left.score}, the rival has ${right.score}.`}
+      aria-label={words}
       style={[
         styles.field,
         {
@@ -106,7 +110,6 @@ type MovingBotProps = Place & { side: Side; bot: BotFrame; stepDurationMs: numbe
 
 /** A bot, drawn sliding from the square it was on. */
 function MovingBot({ side, bot, stepDurationMs, squareSize, fieldSizeSquares }: MovingBotProps) {
-  const { field } = useLook();
   const { x, y } = pointOf(bot.square, { squareSize, fieldSizeSquares });
   const [position] = useState(() => new Animated.ValueXY({ x, y }));
 
@@ -126,34 +129,14 @@ function MovingBot({ side, bot, stepDurationMs, squareSize, fieldSizeSquares }: 
     return () => slide.stop();
   }, [position, x, y, stepDurationMs]);
 
-  const color = side === 'left' ? field.mine : field.rival;
-  const isStunned = bot.state === 'stunned';
   return (
     <Animated.View
       style={[
         styles.thing,
-        {
-          width: squareSize,
-          height: squareSize,
-          transform: [{ translateX: position.x }, { translateY: position.y }],
-        },
+        { transform: [{ translateX: position.x }, { translateY: position.y }] },
       ]}
     >
-      {bot.state === 'shielded' && (
-        <View
-          style={[styles.shield, { borderRadius: squareSize / 2, borderColor: field.shield }]}
-        />
-      )}
-      <View style={[styles.bot, isStunned && styles.stunned]}>
-        <Piece name={side === 'left' ? 'mine' : 'rival'} size={squareSize * 0.92} />
-      </View>
-      {bot.bag.length > 0 && (
-        <View style={[styles.bag, { backgroundColor: color }]}>
-          <Words isBold isCentered size="small" style={styles.bagCount}>
-            {bot.bag.length}
-          </Words>
-        </View>
-      )}
+      <BotPiece side={side} squareSize={squareSize} state={bot.state} itemCount={bot.bag.length} />
     </Animated.View>
   );
 }
@@ -162,18 +145,4 @@ const styles = StyleSheet.create({
   field: { borderWidth: FRAME_WIDTH, alignSelf: 'center', overflow: 'hidden' },
   square: { position: 'absolute', borderWidth: StyleSheet.hairlineWidth },
   thing: { position: 'absolute', left: 0, top: 0 },
-  bot: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  stunned: { opacity: 0.55, transform: [{ rotate: '90deg' }] },
-  shield: { position: 'absolute', top: -2, right: -2, bottom: -2, left: -2, borderWidth: 2 },
-  bag: {
-    position: 'absolute',
-    top: 0,
-    right: 0,
-    minWidth: 18,
-    height: 18,
-    borderRadius: 9,
-    paddingHorizontal: 4,
-    justifyContent: 'center',
-  },
-  bagCount: { color: '#05060d', fontSize: 12, lineHeight: 16 },
 });

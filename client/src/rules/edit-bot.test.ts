@@ -5,6 +5,7 @@ import {
   checkBot,
   createDuelVocabulary,
   defaultDuelChallenge,
+  describeRule,
   duelLimits,
   type Bot,
   type Rule,
@@ -13,10 +14,10 @@ import {
 import {
   addCondition,
   addRule,
+  checkOptions,
   defaultCondition,
   deleteCondition,
   deleteRule,
-  describeCheck,
   moveRule,
   offersOf,
   replaceRule,
@@ -132,7 +133,20 @@ test('one condition changes its comparison or number, and the others stay', () =
   assert.equal(changed.conditions[1]?.number, 5);
 });
 
-test('every check has words of its own', () => {
-  const words = Object.keys(vocabulary.checks).map((check) => describeCheck(vocabulary, check));
-  assert.equal(new Set(words).size, words.length);
+test('the words on offer for a check promise no comparison and no number', () => {
+  const near: Rule = {
+    join: 'and',
+    conditions: [{ check: 'nearestGold', comparison: 'moreThan', number: 3 }],
+    action: 'wait',
+  };
+  for (const { id, label } of checkOptions(near, vocabulary)) {
+    const chosen = setCheck(near, 0, id, vocabulary);
+    const sentence = describeRule(vocabulary, chosen);
+    assert.doesNotMatch(label, /\d|within|holds|than/, label);
+    const said = vocabulary.checks[id]?.phrase ?? '';
+    assert.ok(
+      label.startsWith(said) && sentence.toLowerCase().includes(said),
+      `${label}: ${sentence}`,
+    );
+  }
 });
