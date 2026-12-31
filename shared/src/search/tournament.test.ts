@@ -20,7 +20,7 @@ const hoarder: Bot = [always('goToTurnip')];
 const hauler: Bot = [homeWith(3), always('goToTurnip')];
 const maps = createSeriesMaps(settings, 1);
 
-test('a tournament ranks its entrants from the most won to the least', () => {
+test('a tournament ranks its contenders from the most won to the least', () => {
   const standings = playTournament(settings, maps, [
     { name: 'Sleeper', bot: sleeper },
     { name: 'Hauler', bot: hauler },
@@ -46,7 +46,7 @@ test('a win share counts a tie as half, and two shares of one pairing add up to 
   assert.equal(standings.find(({ name }) => name === 'Sleeper')?.winShares['Another sleeper'], 0.5);
 });
 
-test('two entrants with one name are refused', () => {
+test('two contenders with one name are refused', () => {
   const twins = [
     { name: 'Twin', bot: sleeper },
     { name: 'Twin', bot: hauler },

@@ -14,9 +14,9 @@ const always = (action: string): Bot => [
   { join: 'and', conditions: [{ check: 'always' }], action },
 ];
 
-function duel(left: Bot, right: Bot, settings: DuelSettings = bareSettings) {
+function duel(left: Bot, right: Bot, settings: DuelSettings = bareSettings, seed = 1) {
   const state = createDuelState(createDuelMap(settings, 1), settings);
-  const random = createRandom(1);
+  const random = createRandom(seed);
   return { state, play: () => playTurn(state, { left, right }, settings, random) };
 }
 
@@ -207,4 +207,48 @@ test('a bag spills the same way for both sides, turned half round', () => {
   };
   assert.ok(spillOf('left').some((item) => item === 'gold'));
   assert.deepEqual(spillOf('right'), spillOf('left').toReversed());
+});
+
+test('chance gives a contested square to either side about as often', () => {
+  let leftCount = 0;
+  for (let seed = 0; seed < 400; seed++) {
+    const { state, play } = duel(always('goToCenter'), always('goToCenter'), bareSettings, seed);
+    state.bots.left.square = at(5, 4);
+    state.bots.right.square = at(5, 6);
+    play();
+    if (state.bots.left.square === at(5, 5)) leftCount++;
+  }
+  assert.ok(leftCount > 150 && leftCount < 250, `left got it ${leftCount} times of 400`);
+});
+
+test('the share of gold in what grows back is the share the settings give', () => {
+  const grownWith = (goldPercentOfRegrowth: number) => {
+    const settings = { ...bareSettings, regrowthPercentPerTurn: 100, goldPercentOfRegrowth };
+    const { state, play } = duel(always('wait'), always('wait'), settings);
+    for (let turn = 0; turn < 10; turn++) play();
+    return new Set(state.items.filter((item) => item !== null));
+  };
+  assert.deepEqual(grownWith(0), new Set(['turnip']));
+  assert.deepEqual(grownWith(100), new Set(['gold']));
+});
+
+test('a bag never spills under the bot that knocked it over', () => {
+  const { state, play } = duel(always('wait'), always('chaseRival'));
+  state.bots.left.square = at(5, 5);
+  state.bots.right.square = at(5, 6);
+  fillBag(state, 'left', ['turnip', 'turnip', 'turnip', 'turnip']);
+  assert.equal(play().events[0]?.kind, 'knockedOver');
+  assert.deepEqual(state.bots.right.bag, []);
+  assert.equal(state.items[at(5, 6)], null);
+  assert.equal(itemCount(state), 4);
+});
+
+test('a bag never spills on the home of the bot that carried it', () => {
+  const { state, play } = duel(always('wait'), always('chaseRival'));
+  state.bots.left.square = at(9, 2);
+  state.bots.right.square = at(9, 3);
+  fillBag(state, 'left', ['turnip', 'turnip', 'turnip', 'turnip']);
+  assert.equal(play().events[0]?.kind, 'knockedOver');
+  assert.equal(state.items[state.bots.left.homeSquare], null);
+  assert.equal(itemCount(state), 4);
 });

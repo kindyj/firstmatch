@@ -71,9 +71,9 @@ export function searchIsland(island: Island): IslandFind {
 
   for (let generation = 0; generation < generationCount; generation++) {
     const maps = mapsOf(generation);
-    const opponents = [...rivals, ...leaders];
+    const measuredAgainst = [...rivals, ...leaders];
     ranked = population
-      .map((bot) => ({ bot, winShare: winShareAgainst(settings, maps, bot, opponents) }))
+      .map((bot) => ({ bot, winShare: winShareAgainst(settings, maps, bot, measuredAgainst) }))
       .sort((a, b) => b.winShare - a.winShare);
     const spacing = Math.max(1, Math.floor(ranked.length / TRIED_KEPT_PER_GENERATION));
     tried.push(...ranked.filter((_, place) => place % spacing === 0));

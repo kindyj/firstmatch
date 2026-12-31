@@ -61,13 +61,13 @@ printTable(
 );
 
 const report = searchChallenge(defaultDuelChallenge, { pool: rivals, budget, seed });
-print('\nFinal field of the search');
-for (const [index, { name: entrant, winShare, bot, winShares }] of report.standings.entries()) {
+print('\nFinal standings of the search');
+for (const [index, { name: contender, winShare, bot, winShares }] of report.standings.entries()) {
   const place = `${index + 1}.`.padStart(3);
   const others = Object.values(winShares);
   const beatenCount = others.filter((share) => share > 0.5).length;
   print(
-    `${place} ${entrant.padEnd(12)}${percent(winShare)}  ${bot.length} rules  beats ${beatenCount} of ${others.length}`,
+    `${place} ${contender.padEnd(12)}${percent(winShare)}  ${bot.length} rules  beats ${beatenCount} of ${others.length}`,
   );
 }
 print(`\nStrongest: ${report.strongest.name}`);
