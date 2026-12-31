@@ -8,6 +8,17 @@
 - **"Go to the nearest turnip" never means gold.** Gold has its own action. In the discarded prototype the turnip action also went for gold.
 - **"Run from the rival" cannot be done when no square is farther from the rival.** That happens when the bot is cornered, or when the rival is safe at its home. The bot then reads on to the next rule that fits.
 
+## How a duel plays
+
+`0001-the-game.md` says only that two bots collect items and carry them home. The rest was chosen here:
+
+- **The bot carrying less knocks over the one carrying more.** They collide when both want the same square, and also when each wants the other's square.
+- **Bots carrying the same weight pass each other,** and so do two bots when either is shielded. When both want the same free square, chance decides which one gets it.
+- **A knocked over bot's bag spills on the nearest free squares.** An item that finds no free square is lost. Nothing spills on the bot's own home or under the bot that knocked it over.
+- **A bot is safe on its home.** The rival can never enter it.
+- **Only banked items count.** What is still in a bag when the match ends is worth nothing.
+- **Something that is not there is farther than any number.** "The nearest gold is not within 4 steps" holds when there is no gold, and "the rival is not within 4 steps" holds when the rival is at its home.
+
 ## The default duel
 
 The first settings came from the prototype and failed the gate described below. The strongest bot beat 92% of the strong bots, and collecting while ignoring the rival was nearly unbeatable. The changed settings make robbing the rival worth doing.
@@ -30,7 +41,7 @@ A match is 120 turns and a series is 21 maps. A bot has at most 8 rules, with at
 
 `0001-the-game.md` asks for a gate and does not set its limits. A challenge is rejected in either of these cases:
 
-- The strongest bot beats more than 90% of the other bots in the top half of the final field.
+- The strongest bot beats more than 90% of the other bots in the top half of the search's final tournament.
 - A bot of at most two rules places in the top quarter.
 
 The limits were not loosened to get a pass.
