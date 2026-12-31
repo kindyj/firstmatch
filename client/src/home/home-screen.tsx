@@ -1,49 +1,161 @@
-import { SITE } from '@firstmatch/shared';
-import { useEffect, useState } from 'react';
-import { StyleSheet, Text } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { rivals, SITE, type Rival } from '@firstmatch/shared';
+import { useRouter } from 'expo-router';
+import { Pressable, StyleSheet, View } from 'react-native';
 
-import { api, ApiError } from '@/api';
-import { THEME } from '@/theme';
+import { Icon, Piece } from '@/art';
+import { FRIEND_ID } from '@/play';
+import { isRivalOpen, nextRival } from '@/progress';
+import { describeCheck } from '@/rules';
+import { useGame, wholeLimits } from '@/saved';
+import { useLook } from '@/theme';
+import { Button, Card, Screen, Words } from '@/ui';
 
 export function homeMetadata() {
   return { title: SITE.name };
 }
 
-/** Holds the place of the app's first screen, and shows that the server can be reached. */
+/** The app's first screen: the player's bot, and the rivals in the order they are met. */
 export function HomeScreen() {
-  const [status, setStatus] = useState('Asking the server');
-
-  useEffect(() => {
-    api.getHealth().then(
-      () => setStatus('The server answers.'),
-      (error: unknown) =>
-        setStatus(error instanceof ApiError ? error.message : 'The server gave no usable answer.'),
-    );
-  }, []);
-
   return (
-    <SafeAreaView style={styles.page}>
-      <Text role="heading" style={styles.heading}>
-        {SITE.name}
-      </Text>
-      <Text style={styles.words}>Nothing is built here yet.</Text>
-      <Text role="status" style={styles.words}>
-        {status}
-      </Text>
-    </SafeAreaView>
+    <Screen isFirst title={SITE.name}>
+      <OwnBot />
+      <Rivals />
+      <Links />
+    </Screen>
+  );
+}
+
+function OwnBot() {
+  const router = useRouter();
+  const { bot } = useGame().game;
+  return (
+    <Card>
+      <View style={styles.row}>
+        <Piece name="mine" size={56} />
+        <View style={styles.words}>
+          <Words size="heading">Your bot</Words>
+          <Words tone="quiet">{bot.length === 1 ? '1 rule' : `${bot.length} rules`}</Words>
+        </View>
+      </View>
+      <Button label="Change your rules" onPress={() => router.push('/rules')} />
+    </Card>
+  );
+}
+
+function Rivals() {
+  const { game } = useGame();
+  const { defeatedRivalIds } = game;
+  const next = nextRival(defeatedRivalIds);
+  return (
+    <>
+      <View style={styles.heading}>
+        <Words role="heading" size="heading">
+          Rivals
+        </Words>
+        <Words tone="quiet">{`${defeatedRivalIds.length} of ${rivals.length} beaten`}</Words>
+      </View>
+      {next === null && <Words>You beat them all.</Words>}
+      {rivals.map((rival, index) => (
+        <RivalRow
+          key={rival.id}
+          rival={rival}
+          rivalNumber={index + 1}
+          isBeaten={defeatedRivalIds.includes(rival.id)}
+          isOpen={isRivalOpen(defeatedRivalIds, rival.id)}
+        />
+      ))}
+    </>
+  );
+}
+
+type RivalRowProps = { rival: Rival; rivalNumber: number; isBeaten: boolean; isOpen: boolean };
+
+function RivalRow({ rival, rivalNumber, isBeaten, isOpen }: RivalRowProps) {
+  const router = useRouter();
+  const { colors, shape } = useLook();
+  const isNext = isOpen && !isBeaten;
+  const standing = isBeaten ? 'Beaten' : isOpen ? 'Next' : 'Locked';
+  const tone = isNext ? 'on_highlight' : 'text';
+  const quietTone = isNext ? 'on_highlight' : 'quiet';
+  const unlocks = rival.unlocks.map((check) => describeCheck(wholeLimits.vocabulary, check));
+  return (
+    <Pressable
+      role="button"
+      aria-label={`${rival.name}, ${standing}`}
+      aria-disabled={!isOpen}
+      disabled={!isOpen}
+      onPress={() => router.push({ pathname: '/play/[rivalId]', params: { rivalId: rival.id } })}
+      style={[
+        styles.rival,
+        {
+          borderColor: isNext ? colors.highlight : colors.line,
+          borderWidth: Math.max(shape.borderWidth, 1),
+          borderRadius: Math.min(shape.cornerRadius, 16),
+          backgroundColor: isNext ? colors.highlight : isOpen ? colors.raised : 'transparent',
+        },
+      ]}
+    >
+      <Words size="heading" tone={tone} style={styles.number}>
+        {rivalNumber}
+      </Words>
+      <View style={styles.words}>
+        <Words isBold tone={tone}>
+          {rival.name}
+        </Words>
+        {!isBeaten && unlocks.length > 0 && (
+          <Words size="small" tone={quietTone}>
+            {`Unlocks: ${unlocks.join('; ')}`}
+          </Words>
+        )}
+      </View>
+      <Words isBold size="small" tone={tone}>
+        {standing}
+      </Words>
+      <Icon
+        name={isBeaten ? 'check' : isOpen ? 'play' : 'lock'}
+        color={isNext ? colors.on_highlight : colors.text}
+        size={18}
+      />
+    </Pressable>
+  );
+}
+
+function Links() {
+  const router = useRouter();
+  const { friendBot } = useGame().game;
+  return (
+    <>
+      {friendBot !== null && (
+        <Button
+          label="Play your friend's bot"
+          onPress={() =>
+            router.push({ pathname: '/play/[rivalId]', params: { rivalId: FRIEND_ID } })
+          }
+        />
+      )}
+      <Button label="Load a friend's bot code" onPress={() => router.push('/code')} />
+      <Button label="How it works" onPress={() => router.push('/how-it-works')} />
+      <Button label="Settings" onPress={() => router.push('/settings')} />
+    </>
   );
 }
 
 const styles = StyleSheet.create({
-  page: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    gap: 12,
-    padding: 24,
-    backgroundColor: THEME.ground,
+  row: { flexDirection: 'row', alignItems: 'center', gap: 14 },
+  words: { flex: 1 },
+  heading: {
+    flexDirection: 'row',
+    alignItems: 'baseline',
+    justifyContent: 'space-between',
+    marginTop: 6,
   },
-  heading: { color: THEME.text, fontSize: 28, fontWeight: '700', textAlign: 'center' },
-  words: { color: THEME.quiet, fontSize: 17, textAlign: 'center' },
+  rival: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    minHeight: 60,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+  },
+  number: { minWidth: 20 },
 });
