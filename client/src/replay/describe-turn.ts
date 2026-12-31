@@ -23,7 +23,7 @@ export function describeTurn(
   if (wasStunned) return { ruleNumber: null, words: 'Knocked over, so it sits this turn out' };
   const rule = firedRuleIndex === null ? undefined : bot[firedRuleIndex];
   if (firedRuleIndex === null || rule === undefined) {
-    return { ruleNumber: null, words: 'No rule fits, so it stands still' };
+    return { ruleNumber: null, words: 'No rule can be followed, so it stands still' };
   }
   return { ruleNumber: firedRuleIndex + 1, words: describeRule(vocabulary, rule) };
 }

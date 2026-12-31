@@ -65,7 +65,7 @@ export function ConditionEditor({ rule, conditionIndex, limits, onChange }: Prop
       {number !== undefined && (
         <View style={styles.number}>
           <IconButton
-            icon="down"
+            icon="less"
             label="A lower number"
             isDisabled={position <= 0}
             onPress={() => step(-1)}
@@ -79,7 +79,7 @@ export function ConditionEditor({ rule, conditionIndex, limits, onChange }: Prop
             />
           </View>
           <IconButton
-            icon="up"
+            icon="more"
             label="A higher number"
             isDisabled={position >= choices.length - 1}
             onPress={() => step(1)}

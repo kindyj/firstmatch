@@ -1,3 +1,4 @@
+import { SITE } from '@firstmatch/shared';
 import { useRouter } from 'expo-router';
 import type { ReactNode } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
@@ -7,6 +8,7 @@ import { useSaved } from '@/saved';
 import { useLook } from '@/theme';
 
 import { IconButton } from './button';
+import { PageTitle } from './page-title';
 import { Words } from './words';
 
 type Props = {
@@ -28,6 +30,7 @@ export function Screen({ title, isFirst = false, children, footer }: Props) {
   const goBack = () => (router.canGoBack() ? router.back() : router.replace('/home'));
   return (
     <SafeAreaView style={[styles.page, { backgroundColor: colors.ground }]}>
+      <PageTitle title={isFirst ? SITE.name : `${title} | ${SITE.name}`} />
       <View style={styles.column}>
         <View style={styles.heading}>
           {!isFirst && <IconButton icon="back" label="Back" onPress={goBack} />}

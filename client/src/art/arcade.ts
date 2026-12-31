@@ -35,8 +35,8 @@ export const arcade: PieceSet = {
     ...mirrored(foxHalf),
     triangle('down', [12, 62, 76, 36], CYAN),
     box([12, 32, 76, 32], '#0c3a4a', { outline: { width: 6, color: CYAN } }),
-    box([21, 56, 58, 8], '#0c3a4a'),
-    triangle('down', [21, 63, 58, 26], '#0c3a4a'),
+    box([18, 56, 64, 8], '#0c3a4a'),
+    triangle('down', [18, 63, 64, 28], '#0c3a4a'),
     box([27, 42, 12, 18], WHITE),
     box([61, 42, 12, 18], WHITE),
     triangle('down', [42, 74, 16, 12], WHITE),
@@ -69,6 +69,5 @@ export const arcade: PieceSet = {
     box([12, 12, 76, 76], '#11143c', { outline: { width: 6, color: VIOLET } }),
     box([18, 18, 64, 20], '#2c3277'),
     box([18, 38, 64, 5], VIOLET),
-    box([47, 43, 5, 40], VIOLET),
   ],
 };

@@ -1,7 +1,17 @@
 import { box, triangle, type Picture } from './shape.ts';
 
 export type IconName =
-  'play' | 'pause' | 'start' | 'back' | 'forward' | 'up' | 'down' | 'check' | 'lock';
+  | 'play'
+  | 'pause'
+  | 'start'
+  | 'back'
+  | 'forward'
+  | 'up'
+  | 'down'
+  | 'less'
+  | 'more'
+  | 'check'
+  | 'lock';
 
 /** The signs on buttons. Drawn, because the signs of a font look different on every device. */
 export function iconOf(name: IconName, color: string): Picture {
@@ -20,6 +30,10 @@ export function iconOf(name: IconName, color: string): Picture {
       return [triangle('up', [10, 24, 80, 52], color)];
     case 'down':
       return [triangle('down', [10, 24, 80, 52], color)];
+    case 'less':
+      return [box([12, 42, 76, 16], color)];
+    case 'more':
+      return [box([12, 42, 76, 16], color), box([42, 12, 16, 76], color)];
     case 'check':
       return [
         box([10, 54, 40, 16], color, { turnDegrees: 45 }),

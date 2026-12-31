@@ -32,7 +32,7 @@ export function Words({
       {...others}
       style={[
         styles[size],
-        { color: colors[tone], fontFamily: font, fontWeight: isBold ? '700' : '500' },
+        { color: colors[tone], fontFamily: font, fontWeight: isBold ? '700' : '400' },
         isCentered && styles.centered,
         style,
       ]}

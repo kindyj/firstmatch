@@ -85,6 +85,19 @@ test('conditions are added up to the limit, and the last one cannot be deleted',
   assert.equal(rule.conditions.length, 1);
 });
 
+test('an added condition checks something the rule does not check yet', () => {
+  const rule = addCondition(setCheck(always('wait'), 0, 'myBag', vocabulary), starting);
+  assert.deepEqual(
+    rule.conditions.map(({ check }) => check),
+    ['myBag', 'nearestGold'],
+  );
+});
+
+test('a rule left with one condition is joined by "and"', () => {
+  const pair = addCondition(setCheck(always('wait'), 0, 'myBag', vocabulary), limits);
+  assert.equal(deleteCondition({ ...pair, join: 'or' }, 1).join, 'and');
+});
+
 test('nothing is added beside a condition that always holds', () => {
   assert.deepEqual(addCondition(always('wait'), limits), always('wait'));
 });

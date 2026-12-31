@@ -31,7 +31,7 @@ test('a turn is told by the rule that fired', () => {
 
 test('a turn without a rule says why the bot stood still', () => {
   assert.deepEqual(describeTurn(still, 0, bot, vocabulary).words, 'The match begins');
-  assert.match(describeTurn(still, 4, bot, vocabulary).words, /^No rule fits/);
+  assert.match(describeTurn(still, 4, bot, vocabulary).words, /^No rule can be followed/);
   assert.match(
     describeTurn({ ...still, wasStunned: true }, 4, bot, vocabulary).words,
     /^Knocked over/,

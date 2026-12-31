@@ -95,7 +95,7 @@ function RuleReport({ series: { bot, outcome } }: { series: PlayedSeries }) {
         );
       })}
       <Tally
-        words="No rule fitted, so it stood still"
+        words="No rule could be followed, so it stood still"
         count={noRuleTurnCount}
         share={share(noRuleTurnCount)}
       />

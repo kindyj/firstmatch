@@ -39,9 +39,12 @@ export function describeCheck(vocabulary: Vocabulary, check: string): string {
   return describeCondition(vocabulary, defaultCondition(vocabulary, check));
 }
 
-function firstCondition(vocabulary: Vocabulary): Condition {
-  const checks = Object.keys(vocabulary.checks);
-  const check = checks.find((id) => !isAlways(vocabulary, { check: id })) ?? checks[0];
+/** A condition to add: the first check that says something and is not among those used already. */
+function newCondition(vocabulary: Vocabulary, used: readonly Condition[] = []): Condition {
+  const all = Object.keys(vocabulary.checks);
+  const checks = all.filter((id) => !isAlways(vocabulary, { check: id }));
+  const isUsed = (id: string) => used.some(({ check }) => check === id);
+  const check = checks.find((id) => !isUsed(id)) ?? checks[0] ?? all[0];
   if (check === undefined) throw new Error('The vocabulary has no checks.');
   return defaultCondition(vocabulary, check);
 }
@@ -56,7 +59,7 @@ export function addRule(bot: Bot, { vocabulary }: BotLimits): { bot: Bot; ruleIn
   const ruleIndex = isLastAlways ? bot.length - 1 : bot.length;
   const action = 'goHome' in vocabulary.actions ? 'goHome' : Object.keys(vocabulary.actions)[0];
   if (action === undefined) throw new Error('The vocabulary has no actions.');
-  const rule: Rule = { join: 'and', conditions: [firstCondition(vocabulary)], action };
+  const rule: Rule = { join: 'and', conditions: [newCondition(vocabulary)], action };
   return { bot: [...bot.slice(0, ruleIndex), rule, ...bot.slice(ruleIndex)], ruleIndex };
 }
 
@@ -85,12 +88,17 @@ export function canAddCondition(rule: Rule, limits: BotLimits): boolean {
 
 export function addCondition(rule: Rule, limits: BotLimits): Rule {
   if (!canAddCondition(rule, limits)) return rule;
-  return { ...rule, conditions: [...rule.conditions, firstCondition(limits.vocabulary)] };
+  return {
+    ...rule,
+    conditions: [...rule.conditions, newCondition(limits.vocabulary, rule.conditions)],
+  };
 }
 
 export function deleteCondition(rule: Rule, conditionIndex: number): Rule {
   if (rule.conditions.length === 1) return rule;
-  return { ...rule, conditions: rule.conditions.filter((_, index) => index !== conditionIndex) };
+  const conditions = rule.conditions.filter((_, index) => index !== conditionIndex);
+  // A condition alone is joined to nothing. One spelling of it keeps one code for one bot.
+  return { ...rule, join: conditions.length === 1 ? 'and' : rule.join, conditions };
 }
 
 /** The checks one of the rule's conditions may have. "Always" stands alone in its rule. */
