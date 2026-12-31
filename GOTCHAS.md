@@ -22,3 +22,7 @@ Traps already hit in the apps this one is built like. Read before acting; add on
 ## The domain is a placeholder
 
 **Before hosting the website or sending mail: replace `firstmatch.example` everywhere it appears.** No domain is bought and the name is not decided (issue 9), so the app was made with a reserved name that reaches nothing. `grep -rIl firstmatch.example . --exclude-dir=node_modules` lists the files. The iPhone app's bundle identifier, `com.firstmatch.app`, was decided by the owner on 2026-12-31 and does not follow the domain; it is permanent once a build reaches App Store Connect. (2026-12-31.)
+
+## Node 26 on a machine whose default is older
+
+**When the machine's default Node is not 26, run the checks through the version manager, not with plain `npm`.** The default stays older where other projects need it, and plain `npm` then runs these checks on the wrong Node and the wrong npm. With fnm on Windows: `fnm exec --using=26 npm.cmd test` (`npm.cmd`, because fnm cannot start `npm` by that name there). (2026-12-31.)

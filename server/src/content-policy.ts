@@ -15,13 +15,20 @@ const ESCAPED = { '&quot;': '"', '&#x27;': "'", '&lt;': '<', '&gt;': '>', '&amp;
 export function contentPolicy(page = ''): string {
   const scripts = new Set<string>();
   const styles = new Set([hashOf('')]);
-  for (const [, tag = '', attributes = '', text = ''] of page.matchAll(INLINE)) {
+  // What lies between the scripts and styles: the only text where a tag is an element's.
+  const between: string[] = [];
+  let read_to = 0;
+  for (const found of page.matchAll(INLINE)) {
+    const [whole, tag = '', attributes = '', text = ''] = found;
     if (tag.toLowerCase() === 'style') styles.add(hashOf(text));
     else if (!/\ssrc\s*=/i.test(attributes)) scripts.add(hashOf(text));
+    between.push(page.slice(read_to, found.index));
+    read_to = found.index + whole.length;
   }
+  between.push(page.slice(read_to));
   const element_styles = new Set(
-    [...page.replace(INLINE, '').matchAll(STYLED_TAG)].map(([, text = '']) =>
-      hashOf(unescaped(text)),
+    between.flatMap((part) =>
+      [...part.matchAll(STYLED_TAG)].map(([, text = '']) => hashOf(unescaped(text))),
     ),
   );
   return [
