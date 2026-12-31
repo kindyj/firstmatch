@@ -91,3 +91,28 @@ test('a condition a player has not unlocked is refused, and the rest still pass'
 test('restricting a vocabulary to a check it does not have is refused', () => {
   assert.throws(() => restrictVocabulary(lighthouseVocabulary, ['moon']), /moon/);
 });
+
+const hugeCandidates: Record<string, () => unknown> = {
+  'unknown keys': () => [
+    {
+      ...sleepAlways,
+      ...Object.fromEntries(Array.from({ length: 50_000 }, (_, index) => [`key ${index}`, index])),
+    },
+  ],
+  'one very long key': () => [{ ...sleepAlways, ['x'.repeat(1_000_000)]: 1 }],
+  'wrong rules': () => Array.from({ length: 50_000 }, () => ({})),
+};
+
+for (const [name, createCandidate] of Object.entries(hugeCandidates)) {
+  test(`a refusal stays short whatever was sent: ${name}`, () => {
+    const verdict = checkBot(createCandidate(), limits);
+    assert.ok(!verdict.isAccepted && verdict.problems.length > 0);
+    assert.ok(JSON.stringify(verdict).length < 5000);
+  });
+}
+
+test('a refusal still names one unknown key', () => {
+  const verdict = checkBot([{ ...sleepAlways, comment: 'a note' }], limits);
+  assert.ok(!verdict.isAccepted);
+  assert.match(verdict.problems.join(), /comment/);
+});

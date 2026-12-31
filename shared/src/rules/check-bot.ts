@@ -58,8 +58,18 @@ export function createBotSchema(limits: BotLimits): z.ZodType<Bot> {
   return z.array(rule).min(1).max(maxRules);
 }
 
-function describeIssue({ path, message }: z.core.$ZodIssue): string {
-  const [ruleIndex, part, conditionIndex] = path;
+/** A message can repeat what was sent, such as every unknown key, so it is cut here. */
+const LONGEST_MESSAGE_CHARACTERS = 200;
+
+function shorten(message: string): string {
+  return message.length <= LONGEST_MESSAGE_CHARACTERS
+    ? message
+    : `${message.slice(0, LONGEST_MESSAGE_CHARACTERS)}…`;
+}
+
+function describeIssue(issue: z.core.$ZodIssue): string {
+  const message = shorten(issue.message);
+  const [ruleIndex, part, conditionIndex] = issue.path;
   if (typeof ruleIndex !== 'number') return message;
   const place = `Rule ${ruleIndex + 1}`;
   return part === 'conditions' && typeof conditionIndex === 'number'
