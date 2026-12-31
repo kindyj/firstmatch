@@ -41,3 +41,12 @@ style="color:red"</p>`;
   ]);
   assert.equal(sourcesOf('style-src-attr', contentPolicy('<p>No style.</p>')), undefined);
 });
+
+test('a tag written inside a script or a style is not an element', () => {
+  const page = `<script>a('<p style="s:1">')</script><p style="t:1"></p><style>/* <p style="s:2"> */</style><p style="t:2"></p>`;
+  assert.deepEqual(sourcesOf('style-src-attr', contentPolicy(page)), [
+    "'unsafe-hashes'",
+    hashOf('t:1'),
+    hashOf('t:2'),
+  ]);
+});
