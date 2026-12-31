@@ -33,6 +33,11 @@
       "typedRoutes": true,
       "reactCompiler": true
     },
-    "owner": "kindyj"
+    "owner": "kindyj",
+    "extra": {
+      "eas": {
+        "projectId": "0d31bc76-5ed2-41c8-abc1-64aba77943cd"
+      }
+    }
   }
 }
