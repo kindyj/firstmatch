@@ -20,6 +20,7 @@
     "lint": "node tooling/check-standard.js && eslint --max-warnings 0 . && prettier --check . && depcruise client server shared",
     "format": "prettier --write .",
     "build:web": "npm run build:web --workspace client",
+    "search": "npm run search --workspace shared --",
     "start": "node --env-file-if-exists=.env server/src/testing/start-local.ts"
   },
   "devDependencies": {
