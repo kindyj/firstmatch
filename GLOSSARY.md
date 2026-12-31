@@ -79,15 +79,17 @@ Words marked "later" are decided in `docs/decisions/0001-the-game.md` and have n
 
 ## Checking a challenge
 
-| Word         | Meaning                                                                                                    | Not                 |
-| ------------ | ---------------------------------------------------------------------------------------------------------- | ------------------- |
-| **search**   | A program that tries many bots in a challenge to find the strongest, and a spread.                         | solver, trainer, AI |
-| **budget**   | How much work a search may do.                                                                             | effort, limits      |
-| **pool**     | Bots given to a search to measure against, such as the built-in rivals.                                    | seeds, baseline     |
-| **island**   | One separate line of a search, whose bots never mix with another's.                                        | run, population     |
-| **spread**   | Bots chosen from weak to strong.                                                                           | sample, ladder      |
-| **standing** | A bot's place in a tournament, with its win shares.                                                        | rank row, score     |
-| **gate**     | The check that rejects a challenge that one bot dominates, or that a bot of at most two rules nearly wins. | filter, validator   |
+| Word           | Meaning                                                                                                    | Not                 |
+| -------------- | ---------------------------------------------------------------------------------------------------------- | ------------------- |
+| **search**     | A program that tries many bots in a challenge to find the strongest, and a spread.                         | solver, trainer, AI |
+| **budget**     | How much work a search may do.                                                                             | effort, limits      |
+| **pool**       | Bots given to a search to measure against, such as the built-in rivals.                                    | seeds, baseline     |
+| **island**     | One separate line of a search, whose bots never mix with another's.                                        | run, population     |
+| **spread**     | Bots chosen from weak to strong.                                                                           | sample, ladder      |
+| **contender**  | A bot that plays in a search's tournament.                                                                 | field, entrant      |
+| **tournament** | Every contender plays a series against every other, on the same maps.                                      | league              |
+| **standing**   | A bot's place in a tournament, with its win shares.                                                        | rank row, score     |
+| **gate**       | The check that rejects a challenge that one bot dominates, or that a bot of at most two rules nearly wins. | filter, validator   |
 
 ## Competing (later)
 

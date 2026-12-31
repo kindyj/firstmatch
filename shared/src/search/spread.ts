@@ -3,14 +3,14 @@ import type { Bot } from '../rules/index.ts';
 import { shapeOf, type RatedBot } from './island.ts';
 import { averageOf, winShareOf, withoutIdleRules } from './tournament.ts';
 
-/** Plays the whole field, or gives null for a bot that never scores and so is no opponent. */
+/** Plays a bot against each rival, or gives null for one that never scores and so is no challenge. */
 function rate(
   settings: DuelSettings,
   maps: readonly DuelMap[],
   bot: Bot,
-  field: readonly Bot[],
+  rivals: readonly Bot[],
 ): RatedBot | null {
-  const series = field.map((rival) => playSeriesOn(maps, settings, { bot, rival }));
+  const series = rivals.map((rival) => playSeriesOn(maps, settings, { bot, rival }));
   const canScore = series.some(({ bot: { bankCount } }) => bankCount > 0);
   return canScore ? { bot, winShare: averageOf(series.map(winShareOf)) } : null;
 }
@@ -25,18 +25,18 @@ function evenlyFrom<Entry>(entries: readonly Entry[], wantedCount: number): Entr
 }
 
 /**
- * Picks bots from weak to strong. Each is measured against the same field, and the ones kept are
+ * Picks bots from weak to strong. Each is measured against the same rivals, and the ones kept are
  * those nearest to evenly spaced strengths, so weak, middling and strong are all covered.
  */
 export function chooseSpread(
   settings: DuelSettings,
   maps: readonly DuelMap[],
   candidates: readonly RatedBot[],
-  field: readonly Bot[],
+  contenders: readonly Bot[],
   wantedCount: number,
 ): RatedBot[] {
   const byShape = new Map<string, Bot>();
-  const rivals = evenlyFrom(field, 6);
+  const rivals = evenlyFrom(contenders, 6);
   // Playing a candidate out costs time, so only three for each place are.
   const sampled = evenlyFrom(
     candidates.toSorted((a, b) => a.winShare - b.winShare),

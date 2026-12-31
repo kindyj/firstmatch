@@ -92,3 +92,9 @@ test('one bot has one code: another spelling is refused whatever its checksum', 
     }
   }
 });
+
+test('something other than text is refused as a code', () => {
+  for (const pasted of [undefined, null, 7, true, [code], { code }, Object(code)]) {
+    assert.equal(decodeBot(pasted, limits).isAccepted, false, typeof pasted);
+  }
+});

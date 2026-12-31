@@ -11,7 +11,7 @@ export type NamedBot = { readonly name: string; readonly bot: Bot };
 export type Standing = NamedBot & {
   /** The share of all its matches that it won, from 0 to 1, with a tie as half a win. */
   readonly winShare: number;
-  /** The same against each other entrant, by name. */
+  /** The same against each other contender, by name. */
   readonly winShares: Readonly<Record<string, number>>;
 };
 
@@ -23,7 +23,7 @@ export function averageOf(numbers: readonly number[]): number {
   return numbers.reduce((sum, number) => sum + number, 0) / Math.max(1, numbers.length);
 }
 
-/** How much of its matches a bot wins against each opponent, averaged. */
+/** How much of its matches a bot wins against each rival, averaged. */
 export function winShareAgainst(
   settings: DuelSettings,
   maps: readonly DuelMap[],
@@ -33,26 +33,26 @@ export function winShareAgainst(
   return averageOf(rivals.map((rival) => winShareOf(playSeriesOn(maps, settings, { bot, rival }))));
 }
 
-/** Every entrant plays every other on the same maps. The best comes first. */
+/** Every contender plays every other on the same maps. The best comes first. */
 export function playTournament(
   settings: DuelSettings,
   maps: readonly DuelMap[],
-  entrants: readonly NamedBot[],
+  contenders: readonly NamedBot[],
 ): Standing[] {
   const winShares = new Map<string, Record<string, number>>();
-  for (const { name } of entrants) {
-    if (winShares.has(name)) throw new Error(`Two entrants are called "${name}".`);
+  for (const { name } of contenders) {
+    if (winShares.has(name)) throw new Error(`Two contenders are called "${name}".`);
     winShares.set(name, {});
   }
-  for (const [index, first] of entrants.entries()) {
-    for (const second of entrants.slice(index + 1)) {
+  for (const [index, first] of contenders.entries()) {
+    for (const second of contenders.slice(index + 1)) {
       const bots = { bot: first.bot, rival: second.bot };
       const winShare = winShareOf(playSeriesOn(maps, settings, bots));
       Object.assign(winShares.get(first.name) ?? {}, { [second.name]: winShare });
       Object.assign(winShares.get(second.name) ?? {}, { [first.name]: 1 - winShare });
     }
   }
-  return entrants
+  return contenders
     .map(({ name, bot }) => {
       const shares = winShares.get(name) ?? {};
       return { name, bot, winShare: averageOf(Object.values(shares)), winShares: shares };

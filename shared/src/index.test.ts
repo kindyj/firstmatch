@@ -58,7 +58,7 @@ test('a server can search a challenge and judge it with the public names alone',
     seed: 1,
   });
   const verdict: GateVerdict = shared.judgeChallenge(report.standings, shared.defaultGateLimits);
-  assert.equal(verdict.fieldSize, report.standings.length);
+  assert.equal(verdict.contenderCount, report.standings.length);
 });
 
 test('what the app had before the engine is still there', () => {

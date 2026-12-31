@@ -96,8 +96,9 @@ function decodeRule(vocabulary: Vocabulary, text: string): unknown {
   };
 }
 
-/** Reads a pasted code. The bot in it must also be legal under the limits given. */
-export function decodeBot(code: string, limits: BotLimits): BotVerdict {
+/** Reads a pasted code, or anything else. The bot in it must also be legal under the limits. */
+export function decodeBot(code: unknown, limits: BotLimits): BotVerdict {
+  if (typeof code !== 'string') return refused;
   const { vocabulary, maxRules, maxConditionsPerRule } = limits;
   const text = code.trim().toUpperCase();
   const longestCode = 5 + maxRules * (3 + maxConditionsPerRule * 4);

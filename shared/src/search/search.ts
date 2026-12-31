@@ -53,16 +53,16 @@ const FOUND = 'Found';
 const COUNTER = 'Counter';
 const TWO_RULE = 'Two-rule';
 
-/** Names finds and leaves out any that look like one already in the field. */
-function addFinds(field: NamedBot[], label: string, bots: readonly Bot[]): void {
-  const shapes = new Set(field.map(({ bot }) => shapeOf(bot)));
-  let number = field.filter(({ name }) => name.startsWith(label)).length;
+/** Names finds and leaves out any that look like one already among the contenders. */
+function addFinds(contenders: NamedBot[], label: string, bots: readonly Bot[]): void {
+  const shapes = new Set(contenders.map(({ bot }) => shapeOf(bot)));
+  let number = contenders.filter(({ name }) => name.startsWith(label)).length;
   for (const bot of bots) {
     const shape = shapeOf(bot);
     if (shapes.has(shape)) continue;
     shapes.add(shape);
     number++;
-    field.push({ name: `${label} ${number}`, bot });
+    contenders.push({ name: `${label} ${number}`, bot });
   }
 }
 
@@ -78,7 +78,7 @@ export function searchChallenge(
   const { settings } = challenge;
   const limits = duelLimits(settings);
   const isLegal = ({ bot }: NamedBot) => checkBot(bot, limits).isAccepted;
-  const field = pool.filter(isLegal);
+  const contenders = pool.filter(isLegal);
   const refusedPoolNames = pool.filter((entry) => !isLegal(entry)).map(({ name }) => name);
   const tried: RatedBot[] = [];
 
@@ -107,26 +107,30 @@ export function searchChallenge(
     return find;
   }
 
-  const poolBots = field.map(({ bot }) => bot);
+  const poolBots = contenders.map(({ bot }) => bot);
   const islandBests: Bot[] = [];
   for (let index = 0; index < budget.islandCount; index++) {
     const { finalists } = explore(index, limits, [...poolBots, ...islandBests]);
     islandBests.push(...finalists.slice(0, 1));
-    addFinds(field, FOUND, finalists);
+    addFinds(contenders, FOUND, finalists);
   }
-  const known = playTournament(settings, mapsOf(budget.mapsPerSeries, KNOWN_SEED_INDEX), field);
+  const known = playTournament(
+    settings,
+    mapsOf(budget.mapsPerSeries, KNOWN_SEED_INDEX),
+    contenders,
+  );
   const knownBots = known.map(({ bot }) => bot);
   const strongest = knownBots.slice(0, COUNTERED_BOTS);
   const counters = explore(COUNTER_SEED_INDEX, limits, strongest, knownBots).finalists;
-  addFinds(field, COUNTER, counters);
+  addFinds(contenders, COUNTER, counters);
 
   const twoRuleLimits = { ...limits, maxRules: Math.min(2, limits.maxRules) };
   const twoRuleRivals = [...poolBots, ...islandBests];
   const twoRuleFinds = explore(TWO_RULE_SEED_INDEX, twoRuleLimits, twoRuleRivals).finalists;
-  addFinds(field, TWO_RULE, twoRuleFinds);
+  addFinds(contenders, TWO_RULE, twoRuleFinds);
 
   const finalMaps = mapsOf(budget.finalMapCount, FINAL_SEED_INDEX);
-  const standings = playTournament(settings, finalMaps, field);
+  const standings = playTournament(settings, finalMaps, contenders);
   const [winner] = standings;
   if (winner === undefined) throw new Error('The search found no bots: its budget is empty.');
 
