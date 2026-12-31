@@ -13,8 +13,8 @@
 `0001-the-game.md` says only that two bots collect items and carry them home. The rest was chosen here:
 
 - **The bot carrying less knocks over the one carrying more.** They collide when both want the same square, and also when each wants the other's square.
-- **Bots carrying the same weight pass each other,** and so do two bots when either is shielded. When both want the same free square, chance decides which one gets it.
-- **A knocked over bot's bag spills on the nearest free squares.** An item that finds no free square is lost. Nothing spills on the bot's own home or under the bot that knocked it over.
+- **Bots carrying the same weight pass each other,** and so do two bots when either is shielded. When both want the same free square, chance decides which one gets it. When one bot stays on its square and the other wants that square, and they carry the same weight or either is shielded, both stay where they are.
+- **A knocked over bot's bag spills on the nearest free squares.** An item that finds no free square is lost. Nothing spills on the bot's own home or under the bot that knocked it over. The square the knocked over bot stands on is skipped too.
 - **A bot is safe on its home.** The rival can never enter it.
 - **Only banked items count.** What is still in a bag when the match ends is worth nothing.
 - **Something that is not there is farther than any number.** "The nearest gold is not within 4 steps" holds when there is no gold, and "the rival is not within 4 steps" holds when the rival is at its home.

@@ -9,6 +9,8 @@ Traps already hit in the apps this one is built like. Read before acting; add on
 - **Write no `enum`, `namespace` or constructor parameter with `private` in `server/` or `shared/`.** Node only removes types, and these are more than types. The type check refuses them.
 - **Run `npm run build:web` before `npm start`, and restart the server after building again.** It reads each page once as it starts, and does not start without them.
 - **A screen of the website is a page of HTML, so nothing in it may need a browser while it is built.** Read `window` or storage in an effect. What the first drawing shows must be the same in the build and in the browser.
+- **Give a screen its title with `Screen` from `client/src/ui/`, not `generateMetadata` alone.** The page keeps the title it was built with when a person goes on to another screen.
+- **Read the saved game only inside a `Screen`.** It is not read yet at the first drawing, and `useGame` throws there.
 - **Never put a `.web.tsx` file in `client/src/app/` to keep something out of the iPhone app.** Expo Router bundles every file of that folder on every platform and picks one as the app runs. Import a file outside it instead, with a `.web.ts` twin, as `first-screen.ts` does.
 - **After an upgrade of Expo or React Native Web, open the site in a browser and read its console.** A style or script the content policy does not allow fails without another sign.
 - **Run `npm run lint` after the last edit to any file, Markdown included.** The formatter check covers the docs.

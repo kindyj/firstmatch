@@ -3,15 +3,36 @@ import { Stack } from 'expo-router';
 import { DarkTheme, ThemeProvider } from 'expo-router/react-navigation';
 import { StatusBar } from 'expo-status-bar';
 
-import { THEME } from '@/theme';
-
-// The router paints its own background behind the screens.
-const ROUTER_THEME = { ...DarkTheme, colors: { ...DarkTheme.colors, background: THEME.ground } };
+import { deviceSaveFile, SavedGameProvider, useSaved } from '@/saved';
+import { LookProvider, useLook } from '@/theme';
 
 export default function RootLayout() {
   return (
-    <ThemeProvider value={ROUTER_THEME}>
-      <StatusBar style="light" />
+    <SavedGameProvider file={deviceSaveFile}>
+      <ChosenLook />
+    </SavedGameProvider>
+  );
+}
+
+function ChosenLook() {
+  const { game } = useSaved();
+  return (
+    <LookProvider themeId={game?.themeId ?? 'arcade'} lighting={game?.lighting ?? 'dark'}>
+      <Screens />
+    </LookProvider>
+  );
+}
+
+function Screens() {
+  const { colors, lighting } = useLook();
+  // The router paints its own background behind the screens.
+  const router_theme = {
+    ...DarkTheme,
+    colors: { ...DarkTheme.colors, background: colors.ground },
+  };
+  return (
+    <ThemeProvider value={router_theme}>
+      <StatusBar style={lighting === 'dark' ? 'light' : 'dark'} />
       <Stack screenOptions={{ headerShown: false, title: SITE.name }} />
     </ThemeProvider>
   );

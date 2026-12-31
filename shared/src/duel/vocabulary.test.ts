@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { describeRule, numbersOf } from '../rules/index.ts';
+import { describeCheck, describeRule, numbersOf } from '../rules/index.ts';
 import { testingSettings } from './testing-settings.ts';
 import { createDuelVocabulary, duelLimits } from './vocabulary.ts';
 
@@ -61,6 +61,14 @@ test('no two checks and no two actions share a letter in a bot code', () => {
     assert.equal(new Set(letters).size, letters.length);
     for (const letter of letters) assert.match(letter, /^[A-Z]$/);
   }
+});
+
+test('a list can name every check alone, each in words of its own', () => {
+  const names = Object.keys(vocabulary.checks).map((check) => describeCheck(vocabulary, check));
+  assert.equal(new Set(names).size, names.length);
+  assert.equal(describeCheck(vocabulary, 'nearestTurnip'), 'the nearest turnip');
+  assert.equal(describeCheck(vocabulary, 'myBag'), 'my bag');
+  assert.equal(describeCheck(vocabulary, 'bagsCompared'), 'my bag by weight');
 });
 
 test('a player with only some checks unlocked is limited to those', () => {

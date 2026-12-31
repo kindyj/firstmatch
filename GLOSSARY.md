@@ -51,6 +51,11 @@ Words marked "later" are decided in `docs/decisions/0001-the-game.md` and have n
 | **replay**            | A record of a match, one frame for each turn, from which it is drawn.               | recording, log, playback |
 | **frame**             | The field as it stands after a turn. Frame 0 is the start.                          | snapshot, tick           |
 | **win share**         | The share of matches won, with a tie as half: `winShare`, from 0 to 1.              | win rate, rating         |
+| **beaten**            | A rival is beaten when a series against it has more wins than losses.               | defeated (on screens)    |
+| **saved game**        | Everything the app keeps on the device: the bot, the rivals beaten, the theme.      | save, profile, state     |
+| **theme**             | One of the looks a player can switch between.                                       | skin                     |
+| **friend's bot**      | A bot from a code someone sent, to practice against.                                | guest, imported bot      |
+| **lighting**          | Whether a theme is shown `dark` or `light`.                                         | mode, color scheme       |
 
 ## The duel
 
@@ -97,4 +102,3 @@ Words marked "later" are decided in `docs/decisions/0001-the-game.md` and have n
 | **final tournament** | The matches at a week's close, on maps nobody has seen, that set its boards.                    | playoffs                    |
 | **coach**            | The AI feature that reads a replay and explains a loss. It never writes the fix.                | assistant, tutor            |
 | **AI credit**        | What an AI use costs once the week's free uses are gone. One is one US cent.                    | coin, token, gem            |
-| **theme**            | One of the looks a player can switch between.                                                   | skin                        |

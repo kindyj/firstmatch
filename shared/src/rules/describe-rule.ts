@@ -1,6 +1,12 @@
 import type { Condition, Rule } from './rule.ts';
 import { actionDefinition, checkDefinition, type Vocabulary } from './vocabulary.ts';
 
+/** What a check looks at, alone: "the nearest gold". No two checks are called the same. */
+export function describeCheck(vocabulary: Vocabulary, check: string): string {
+  const { name, phrase } = checkDefinition(vocabulary, check);
+  return name ?? phrase;
+}
+
 /** A condition in plain English, such as "the nearest gold is within 4 steps". */
 export function describeCondition(vocabulary: Vocabulary, condition: Condition): string {
   const { phrase, comparisons, numbers } = checkDefinition(vocabulary, condition.check);
