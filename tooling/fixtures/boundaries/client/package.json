@@ -1,0 +1,6 @@
+{
+  "name": "@firstmatch/client",
+  "dependencies": {
+    "react": "*"
+  }
+}

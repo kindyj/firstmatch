@@ -1,0 +1,7 @@
+{
+  "name": "@firstmatch/shared",
+  "exports": "./src/index.ts",
+  "dependencies": {
+    "zod": "*"
+  }
+}

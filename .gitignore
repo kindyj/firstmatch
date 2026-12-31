@@ -1,11 +1,32 @@
 node_modules/
+dist/
+.expo/
+
+# Real settings and secrets. Commit .env.example only.
 .env
 .env.*
 !.env.example
 *.pem
-*.pfx
-dist/
-.expo/
+*.key
+*.p8
+*.p12
+*.mobileprovision
+
+# The database of a server run on this machine.
 data/
-.claude/settings.local.json
+
+# Generated native projects
+ios/
+android/
+
+# Written by Expo when it starts or exports
+expo-env.d.ts
+
 .playwright-mcp/
+.DS_Store
+npm-debug.*
+*.tsbuildinfo
+
+# Claude Code: worktrees and one person's settings
+.claude/worktrees/
+.claude/settings.local.json
