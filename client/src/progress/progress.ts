@@ -2,13 +2,8 @@ import { rivals, type DuelCheck, type Rival, type SeriesOutcome } from '@firstma
 
 type Counts = Pick<SeriesOutcome, 'winCount' | 'lossCount'>;
 
-export type Progress = {
-  readonly defeatedRivalIds: readonly string[];
-  readonly seriesCount: number;
-};
-
 export type RecordedSeries = {
-  readonly progress: Progress;
+  readonly defeatedRivalIds: readonly string[];
   readonly isNewlyBeaten: boolean;
   readonly unlockedChecks: readonly DuelCheck[];
 };
@@ -35,7 +30,7 @@ export function nextRival(defeatedRivalIds: readonly string[]): Rival | null {
 
 /** What a finished series changes. Only the first win against a built-in rival unlocks anything. */
 export function recordSeries(
-  { defeatedRivalIds, seriesCount }: Progress,
+  defeatedRivalIds: readonly string[],
   rivalId: string,
   counts: Counts,
 ): RecordedSeries {
@@ -43,10 +38,7 @@ export function recordSeries(
   const isNewlyBeaten =
     rival !== undefined && isBeaten(counts) && !defeatedRivalIds.includes(rivalId);
   return {
-    progress: {
-      defeatedRivalIds: isNewlyBeaten ? [...defeatedRivalIds, rivalId] : defeatedRivalIds,
-      seriesCount: seriesCount + 1,
-    },
+    defeatedRivalIds: isNewlyBeaten ? [...defeatedRivalIds, rivalId] : defeatedRivalIds,
     isNewlyBeaten,
     unlockedChecks: isNewlyBeaten ? rival.unlocks : [],
   };

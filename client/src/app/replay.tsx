@@ -1,1 +1,1 @@
-export { replayMetadata as generateMetadata, ReplayScreen as default } from '@/replay';
+export { playMetadata as generateMetadata, OldAddress as default } from '@/play';

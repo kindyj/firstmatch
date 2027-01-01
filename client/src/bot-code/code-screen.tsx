@@ -3,7 +3,7 @@ import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Keyboard, Platform, Share, StyleSheet, Text, TextInput, View } from 'react-native';
 
-import { FRIEND_ID } from '@/play';
+import { FRIEND_ID, rulesAddress } from '@/play';
 import { RuleLine } from '@/rules';
 import { limitsOf, useGame, wholeLimits } from '@/saved';
 import { useLook } from '@/theme';
@@ -114,7 +114,7 @@ function LoadCode() {
 
 function Reading({ reading }: { reading: CodeReading }) {
   const router = useRouter();
-  const { update } = useGame();
+  const { game, update } = useGame();
   if (reading.kind === 'refused') {
     return (
       <Words role="status" tone="danger">
@@ -125,7 +125,7 @@ function Reading({ reading }: { reading: CodeReading }) {
   const { bot } = reading;
   const useAsMine = () => {
     update((current) => ({ ...current, bot }));
-    router.push('/rules');
+    router.dismissTo(rulesAddress(game.defeatedRivalIds));
   };
   const playAgainst = () => {
     update((current) => ({ ...current, friendBot: bot }));

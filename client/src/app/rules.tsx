@@ -1,1 +1,1 @@
-export { rulesMetadata as generateMetadata, RulesScreen as default } from '@/rules';
+export { playMetadata as generateMetadata, OldAddress as default } from '@/play';

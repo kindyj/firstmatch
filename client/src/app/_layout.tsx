@@ -33,7 +33,11 @@ function Screens() {
   return (
     <ThemeProvider value={router_theme}>
       <StatusBar style={lighting === 'dark' ? 'light' : 'dark'} />
-      <Stack screenOptions={{ headerShown: false, title: SITE.name }} />
+      <Stack screenOptions={{ headerShown: false, title: SITE.name }}>
+        {/* From iOS 26 a swipe to the right anywhere goes back unless this says no, and it would take
+            a drag along the timeline or the matches. The swipe from the edge stays. */}
+        <Stack.Screen name="play/[rivalId]" options={{ fullScreenGestureEnabled: false }} />
+      </Stack>
     </ThemeProvider>
   );
 }

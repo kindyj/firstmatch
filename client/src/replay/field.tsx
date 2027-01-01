@@ -6,6 +6,8 @@ import { Piece, type PieceName } from '@/art';
 import { useLook } from '@/theme';
 
 import { BotPiece } from './bot-piece';
+import { Happenings, Trails } from './field-effects';
+import { pointOf, type Place } from './place';
 
 type Props = {
   replay: Replay;
@@ -49,22 +51,15 @@ export function Field({ replay, frameIndex, size, stepDurationMs, words }: Props
       <Things squares={rocks} name="rock" {...place} />
       <Things squares={frame.turnips} name="turnip" {...place} />
       <Things squares={frame.gold} name="gold" {...place} />
+      <Trails replay={replay} frameIndex={frameIndex} {...place} />
       <MovingBot side="right" bot={right} stepDurationMs={stepDurationMs} {...place} />
       <MovingBot side="left" bot={left} stepDurationMs={stepDurationMs} {...place} />
+      <Happenings replay={replay} frameIndex={frameIndex} {...place} />
     </View>
   );
 }
 
 const FRAME_WIDTH = 3;
-
-type Place = { squareSize: number; fieldSizeSquares: number };
-
-function pointOf(square: number, { squareSize, fieldSizeSquares }: Place) {
-  return {
-    x: (square % fieldSizeSquares) * squareSize,
-    y: Math.floor(square / fieldSizeSquares) * squareSize,
-  };
-}
 
 function Squares({ squareSize, fieldSizeSquares }: Place) {
   const { field } = useLook();
@@ -121,7 +116,7 @@ function MovingBot({ side, bot, stepDurationMs, squareSize, fieldSizeSquares }: 
     const slide = Animated.timing(position, {
       toValue: { x, y },
       duration: stepDurationMs,
-      easing: Easing.linear,
+      easing: Easing.inOut(Easing.quad),
       // The website has no native driver, and warns when it is asked for one.
       useNativeDriver: Platform.OS !== 'web',
     });
@@ -136,7 +131,13 @@ function MovingBot({ side, bot, stepDurationMs, squareSize, fieldSizeSquares }: 
         { transform: [{ translateX: position.x }, { translateY: position.y }] },
       ]}
     >
-      <BotPiece side={side} squareSize={squareSize} state={bot.state} itemCount={bot.bag.length} />
+      <BotPiece
+        side={side}
+        squareSize={squareSize}
+        state={bot.state}
+        itemCount={bot.bag.length}
+        isInTopRow={y === 0}
+      />
     </Animated.View>
   );
 }

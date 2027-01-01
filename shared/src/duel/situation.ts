@@ -1,11 +1,22 @@
 import type { Reading, Situation } from '../rules/index.ts';
 import type { DuelSettings } from './challenge.ts';
 import { centerOf, otherSide, type Side } from './field.ts';
-import { weightOf, type DuelState, type ItemKind } from './state.ts';
+import type { DuelMap } from './map.ts';
+import { weightOf, type BotState, type ItemKind } from './state.ts';
+
+/** As much of a duel as a bot can look at. */
+export type SeenDuel = {
+  readonly items: readonly (ItemKind | null)[];
+  readonly map: Pick<DuelMap, 'routes'>;
+  readonly bots: Readonly<
+    Record<Side, Readonly<Pick<BotState, 'homeSquare' | 'square' | 'bagWeight' | 'score'>>>
+  >;
+  readonly turnsLeft: number;
+};
 
 /** What one bot sees and could do now. A move is the square the bot tries to be on next. */
 export function createSituation(
-  state: DuelState,
+  state: SeenDuel,
   side: Side,
   settings: DuelSettings,
 ): Situation<number> {

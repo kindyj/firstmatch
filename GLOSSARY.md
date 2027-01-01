@@ -16,46 +16,54 @@ Words marked "later" are decided in `docs/decisions/0001-the-game.md` and have n
 
 ## Rules
 
-| Word           | Meaning                                                                                                                             | Not                                 |
-| -------------- | ----------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------- |
-| **bot**        | An ordered list of rules. It belongs to one kind of challenge.                                                                      | rule set, script, program, playbook |
-| **rule**       | One or more conditions joined by all "and" or all "or", and an action.                                                              | line, statement, if-then            |
-| **condition**  | What to check, how to compare it and, for most, a number: "the nearest gold is within 4 steps".                                     | trigger, test, clause               |
-| **check**      | The first part of a condition, the thing looked at: `nearestGold`, `myBag`. Players unlock checks in practice.                      | subject, sensor, variable           |
-| **comparison** | The middle part of a condition: `atMost`, `moreThan`, `atLeast`, `lessThan`, `exactly`. The words shown for it depend on the check. | operator                            |
-| **number**     | The last part of a condition. The vocabulary says which numbers a check takes.                                                      | value, threshold                    |
-| **join**       | The word between a rule's conditions, "and" or "or".                                                                                | logic, mode                         |
-| **action**     | What a rule makes the bot do: `goHome`, `chaseRival`.                                                                               | move, command                       |
-| **move**       | One turn's step of an action, worked out by the world. An action with no move cannot be done, and the bot reads on.                 | action                              |
-| **vocabulary** | The checks, comparisons, numbers and actions that one kind of challenge offers.                                                     | grammar, dictionary                 |
-| **fire**       | A rule fires on a turn when it is the first that fits and can be done, so the bot follows it.                                       | trigger, run, match                 |
-| **no rule**    | A turn on which no rule fits or can be done, so the bot stands still.                                                               | idle turn, miss                     |
-| **bot code**   | A bot as a short text a player can send to a friend.                                                                                | share string, export                |
+| Word                | Meaning                                                                                                                             | Not                                 |
+| ------------------- | ----------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------- |
+| **bot**             | An ordered list of rules. It belongs to one kind of challenge.                                                                      | rule set, script, program, playbook |
+| **rule**            | One or more conditions joined by all "and" or all "or", and an action.                                                              | line, statement, if-then            |
+| **condition**       | What to check, how to compare it and, for most, a number: "the nearest gold is within 4 steps".                                     | trigger, test, clause               |
+| **check**           | The first part of a condition, the thing looked at: `nearestGold`, `myBag`. Players unlock checks in practice.                      | subject, sensor, variable           |
+| **comparison**      | The middle part of a condition: `atMost`, `moreThan`, `atLeast`, `lessThan`, `exactly`. The words shown for it depend on the check. | operator                            |
+| **number**          | The last part of a condition. The vocabulary says which numbers a check takes.                                                      | value, threshold                    |
+| **join**            | The word between a rule's conditions, "and" or "or".                                                                                | logic, mode                         |
+| **action**          | What a rule makes the bot do: `goHome`, `chaseRival`.                                                                               | move, command                       |
+| **move**            | One turn's step of an action, worked out by the world. An action with no move cannot be done, and the bot reads on.                 | action                              |
+| **vocabulary**      | The checks, comparisons, numbers and actions that one kind of challenge offers.                                                     | grammar, dictionary                 |
+| **fire**            | A rule fires on a turn when it is the first that fits and can be done, so the bot follows it.                                       | trigger, run, match                 |
+| **no rule**         | A turn on which no rule fits or can be done, so the bot stands still.                                                               | idle turn, miss                     |
+| **bot code**        | A bot as a short text a player can send to a friend.                                                                                | share string, export                |
+| **blank**           | A part of a rule that is not chosen yet.                                                                                            | empty, placeholder                  |
+| **unfinished rule** | A rule with a blank. It is neither saved nor played. `Draft` in code is a rule on the screen, finished or not.                      | draft (on screens), incomplete      |
+| **sheet**           | The panel at the bottom of the screen with the choices for one part of a rule.                                                      | picker, dialog, popup               |
 
 ## Playing
 
-| Word                  | Meaning                                                                             | Not                      |
-| --------------------- | ----------------------------------------------------------------------------------- | ------------------------ |
-| **kind of challenge** | A world with its own vocabulary: the duel, and later the arena. `kind` in code.     | game mode, type          |
-| **duel**              | The kind of challenge where two bots collect items and carry them home.             | ladder, versus           |
-| **arena**             | Later: the kind of challenge where many bots eat to grow on an open field.          | battle royale            |
-| **challenge**         | One kind of challenge with its name and settings. A bot is written for it.          | level, stage, puzzle     |
-| **settings**          | Every number of a challenge that playtesting may change, the rule limit included.   | constants, config        |
-| **practice**          | Playing the built-in rivals, at any time, with the checks unlocked so far.          | training, campaign       |
-| **rival**             | The bot on the other side. The built-in rivals are the ones met in practice.        | enemy, opponent, foe     |
-| **unlock**            | To gain checks by beating a built-in rival. It applies to practice only.            | earn, level up           |
-| **match**             | Two bots on one map, from the first turn to the last.                               | game, round, fight       |
-| **turn**              | One step of a match, in which both bots decide and move at once.                    | tick, step, frame        |
-| **series**            | The same two bots over several maps.                                                | set, best of             |
-| **seed**              | The number a map or a series is made from. The same seed always gives the same one. | random key               |
-| **replay**            | A record of a match, one frame for each turn, from which it is drawn.               | recording, log, playback |
-| **frame**             | The field as it stands after a turn. Frame 0 is the start.                          | snapshot, tick           |
-| **win share**         | The share of matches won, with a tie as half: `winShare`, from 0 to 1.              | win rate, rating         |
-| **beaten**            | A rival is beaten when a series against it has more wins than losses.               | defeated (on screens)    |
-| **saved game**        | Everything the app keeps on the device: the bot, the rivals beaten, the theme.      | save, profile, state     |
-| **theme**             | One of the looks a player can switch between.                                       | skin                     |
-| **friend's bot**      | A bot from a code someone sent, to practice against.                                | guest, imported bot      |
-| **lighting**          | Whether a theme is shown `dark` or `light`.                                         | mode, color scheme       |
+| Word                  | Meaning                                                                                        | Not                       |
+| --------------------- | ---------------------------------------------------------------------------------------------- | ------------------------- |
+| **kind of challenge** | A world with its own vocabulary: the duel, and later the arena. `kind` in code.                | game mode, type           |
+| **duel**              | The kind of challenge where two bots collect items and carry them home.                        | ladder, versus            |
+| **arena**             | Later: the kind of challenge where many bots eat to grow on an open field.                     | battle royale             |
+| **challenge**         | One kind of challenge with its name and settings. A bot is written for it.                     | level, stage, puzzle      |
+| **settings**          | Every number of a challenge that playtesting may change, the rule limit included.              | constants, config         |
+| **practice**          | Playing the built-in rivals, at any time, with the checks unlocked so far.                     | training, campaign        |
+| **rival**             | The bot on the other side. The built-in rivals are the ones met in practice.                   | enemy, opponent, foe      |
+| **unlock**            | To gain checks by beating a built-in rival. It applies to practice only.                       | earn, level up            |
+| **match**             | Two bots on one map, from the first turn to the last.                                          | game, round, fight        |
+| **turn**              | One step of a match, in which both bots decide and move at once.                               | tick, step, frame         |
+| **series**            | The same two bots over several maps.                                                           | set, best of              |
+| **seed**              | The number a map or a series is made from. The same seed always gives the same one.            | random key                |
+| **replay**            | A record of a match, one frame for each turn, from which it is drawn.                          | recording, log, playback  |
+| **frame**             | The field as it stands after a turn. Frame 0 is the start.                                     | snapshot, tick            |
+| **marked turn**       | The turn that decided a match, where it holds and then rests.                                  | key moment, turning point |
+| **moment**            | A turn where something large happened, shown as a diamond on the timeline.                     | highlight, event          |
+| **timeline**          | The whole match as a bar, which can be pressed or dragged to go to a turn. `ScrubBar` in code. | progress bar, slider      |
+| **verdict**           | Why a rule did not fire on a turn, or that it did, beside the rule.                            | reason, status            |
+| **set of maps**       | The 21 maps a series is played on. It stays until the player asks for new maps.                | pool, batch               |
+| **win share**         | The share of matches won, with a tie as half: `winShare`, from 0 to 1.                         | win rate, rating          |
+| **beaten**            | A rival is beaten when a series against it has more wins than losses.                          | defeated (on screens)     |
+| **saved game**        | Everything the app keeps on the device: the bot, the rivals beaten, the theme.                 | save, profile, state      |
+| **theme**             | One of the looks a player can switch between.                                                  | skin                      |
+| **friend's bot**      | A bot from a code someone sent, to practice against.                                           | guest, imported bot       |
+| **lighting**          | Whether a theme is shown `dark` or `light`.                                                    | mode, color scheme        |
 
 ## The duel
 

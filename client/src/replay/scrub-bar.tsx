@@ -4,17 +4,27 @@ import { StyleSheet, View, type GestureResponderEvent } from 'react-native';
 
 import { useLook } from '@/theme';
 
-import { EventMark } from './event-mark';
-import { frameAt } from './playback';
+import { Diamond, EventMark } from './event-mark';
+import { frameAt, pressedFrame } from './playback';
 
-type Props = { replay: Replay; frameIndex: number; onSeek: (frameIndex: number) => void };
+type Props = {
+  replay: Replay;
+  frameIndex: number;
+  markedFrameIndex: number;
+  /** Other turns worth a look. */
+  moments: readonly number[];
+  onSeek: (frameIndex: number) => void;
+};
 
 /** A bar of the whole match. A mark stands where someone banked or was knocked over. */
-export function ScrubBar({ replay, frameIndex, onSeek }: Props) {
+export function ScrubBar({ replay, frameIndex, markedFrameIndex, moments, onSeek }: Props) {
   const { colors } = useLook();
   const [width, setWidth] = useState(0);
   const lastFrameIndex = replay.frames.length - 1;
   const percentOf = (index: number) => `${(index / lastFrameIndex) * 100}%` as const;
+  const diamonds = [...moments, markedFrameIndex];
+  const press = ({ nativeEvent }: GestureResponderEvent) =>
+    onSeek(pressedFrame(nativeEvent.locationX, width, lastFrameIndex, diamonds));
   const seekTo = ({ nativeEvent }: GestureResponderEvent) =>
     onSeek(frameAt(nativeEvent.locationX, width, lastFrameIndex));
 
@@ -36,7 +46,7 @@ export function ScrubBar({ replay, frameIndex, onSeek }: Props) {
       onMoveShouldSetResponder={() => true}
       // The screen does not scroll away with a finger that began on the bar.
       onResponderTerminationRequest={() => false}
-      onResponderGrant={seekTo}
+      onResponderGrant={press}
       onResponderMove={seekTo}
       style={styles.bar}
     >
@@ -52,6 +62,20 @@ export function ScrubBar({ replay, frameIndex, onSeek }: Props) {
           </View>
         )),
       )}
+      {diamonds.map((index) => {
+        const size = index === markedFrameIndex ? 18 : 10;
+        return (
+          <View
+            key={`diamond ${index}`}
+            style={[
+              styles.diamond,
+              { left: percentOf(index), top: (BAR_HEIGHT - size) / 2, marginLeft: -size / 2 },
+            ]}
+          >
+            <Diamond size={size} />
+          </View>
+        );
+      })}
       <View
         style={[
           styles.thumb,
@@ -66,18 +90,21 @@ export function ScrubBar({ replay, frameIndex, onSeek }: Props) {
   );
 }
 
+const BAR_HEIGHT = 44;
+
 const styles = StyleSheet.create({
-  bar: { height: 44, justifyContent: 'center', cursor: 'pointer' },
+  diamond: { position: 'absolute', pointerEvents: 'none' },
+  bar: { height: BAR_HEIGHT, justifyContent: 'center', cursor: 'pointer' },
   track: { height: 12, borderWidth: 1, pointerEvents: 'none' },
   done: { height: '100%' },
   mark: { position: 'absolute', top: 4, marginLeft: -1, pointerEvents: 'none' },
   thumb: {
     position: 'absolute',
     top: 7,
-    width: 14,
+    width: 6,
     height: 30,
-    marginLeft: -7,
-    borderWidth: 2,
+    marginLeft: -3,
+    borderWidth: 1,
     pointerEvents: 'none',
   },
 });
