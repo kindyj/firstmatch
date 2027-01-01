@@ -32,13 +32,24 @@ test('a production profile builds for the App Store', () => {
   assert.ok(eas_config.submit.production.ios);
 });
 
+test('a build is made only from what is committed', () => {
+  // Without this the build uploads the working folder as it stands, uncommitted files included.
+  assert.equal(eas_config.cli.requireCommit, true);
+});
+
 test('a preview profile is for internal distribution', () => {
   assert.equal(eas_config.build.preview.distribution, 'internal');
 });
 
+test('a submit with no prompts finds the app in App Store Connect', () => {
+  // The app's own number in the store. It is no credential, and it will be in the app's public
+  // App Store address once the app is released.
+  assert.match(eas_config.submit.production.ios.ascAppId, /^\d+$/);
+});
+
 test('neither file holds an Apple account or a credential', () => {
   for (const [name, value] of properties({ eas_config, app_config })) {
-    assert.doesNotMatch(name, CREDENTIAL_KEY);
+    if (name !== 'ascAppId') assert.doesNotMatch(name, CREDENTIAL_KEY);
     if (typeof value === 'string') assert.doesNotMatch(value, CREDENTIAL_VALUE, name);
   }
 });
