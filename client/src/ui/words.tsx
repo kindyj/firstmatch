@@ -7,12 +7,13 @@ type Tone = 'text' | 'quiet' | 'mine' | 'rival' | 'danger' | 'on_accent' | 'on_h
 
 type Props = {
   children: ReactNode;
-  size?: 'title' | 'heading' | 'body' | 'small' | 'score';
+  size?: 'title' | 'heading' | 'body' | 'small' | 'tiny' | 'score';
   tone?: Tone;
   isBold?: boolean;
   isCentered?: boolean;
   numberOfLines?: number;
   allowFontScaling?: boolean;
+  adjustsFontSizeToFit?: boolean;
   role?: TextProps['role'];
   style?: TextStyle;
 };
@@ -22,7 +23,7 @@ export function Words({
   children,
   size = 'body',
   tone = 'text',
-  isBold = size !== 'body' && size !== 'small',
+  isBold = size !== 'body' && size !== 'small' && size !== 'tiny',
   isCentered = false,
   style,
   ...others
@@ -48,6 +49,7 @@ const styles = StyleSheet.create({
   heading: { fontSize: 20, lineHeight: 26 },
   body: { fontSize: 16, lineHeight: 22 },
   small: { fontSize: 14, lineHeight: 19 },
+  tiny: { fontSize: 12, lineHeight: 16 },
   score: { fontSize: 40, lineHeight: 44 },
   centered: { textAlign: 'center' },
 });

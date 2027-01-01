@@ -8,7 +8,6 @@ import { isBeaten, isRivalOpen, nextRival, recordSeries } from './progress.ts';
 const [first, second, third] = rivals.map(({ id }) => id) as [string, string, string];
 const won = { winCount: 11, lossCount: 10 };
 const lost = { winCount: 10, lossCount: 11 };
-const start = { defeatedRivalIds: [], seriesCount: 0 };
 
 test('a rival is beaten by winning more matches than are lost', () => {
   assert.ok(isBeaten(won));
@@ -30,26 +29,25 @@ test('a rival once beaten stays open', () => {
 });
 
 test('a win is recorded once, with what it unlocks', () => {
-  const recorded = recordSeries(start, first, won);
-  assert.deepEqual(recorded.progress, { defeatedRivalIds: [first], seriesCount: 1 });
+  const recorded = recordSeries([], first, won);
+  assert.deepEqual(recorded.defeatedRivalIds, [first]);
   assert.deepEqual(recorded.unlockedChecks, rivals[0]?.unlocks);
 
-  const again = recordSeries(recorded.progress, first, won);
-  assert.deepEqual(again.progress, { defeatedRivalIds: [first], seriesCount: 2 });
+  const again = recordSeries(recorded.defeatedRivalIds, first, won);
+  assert.deepEqual(again.defeatedRivalIds, [first]);
+  assert.ok(!again.isNewlyBeaten);
   assert.deepEqual(again.unlockedChecks, []);
 });
 
-test('a loss counts the series and unlocks nothing', () => {
-  assert.deepEqual(recordSeries(start, first, lost), {
-    progress: { defeatedRivalIds: [], seriesCount: 1 },
-    isNewlyBeaten: false,
-    unlockedChecks: [],
-  });
+test('a loss unlocks nothing, and takes back nothing', () => {
+  const nothing = { isNewlyBeaten: false, unlockedChecks: [] };
+  assert.deepEqual(recordSeries([], first, lost), { defeatedRivalIds: [], ...nothing });
+  assert.deepEqual(recordSeries([first], first, lost), { defeatedRivalIds: [first], ...nothing });
 });
 
 test("beating a friend's bot is no progress against the rivals", () => {
-  const { progress, isNewlyBeaten } = recordSeries(start, 'friend', won);
-  assert.deepEqual(progress, { defeatedRivalIds: [], seriesCount: 1 });
+  const { defeatedRivalIds, isNewlyBeaten } = recordSeries([], 'friend', won);
+  assert.deepEqual(defeatedRivalIds, []);
   assert.ok(!isNewlyBeaten);
 });
 

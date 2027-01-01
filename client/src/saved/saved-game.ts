@@ -22,7 +22,7 @@ export type SavedGame = {
   /** The player's bot. It may have no rules while it is being written. */
   readonly bot: Bot;
   readonly defeatedRivalIds: readonly string[];
-  /** How many series were played, which gives the next one maps of its own. */
+  /** Which set of maps practice is on. It goes up by one when the player asks for new maps. */
   readonly seriesCount: number;
   readonly themeId: ThemeId;
   readonly lighting: Lighting;

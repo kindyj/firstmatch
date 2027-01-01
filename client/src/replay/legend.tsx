@@ -7,7 +7,7 @@ import { useLook } from '@/theme';
 import { Words } from '@/ui';
 
 import { BotPiece } from './bot-piece';
-import { EventMark } from './event-mark';
+import { Diamond, EventMark } from './event-mark';
 
 const BOT_SIZE = 34;
 const pointsOf = (points: number) => (points === 1 ? '1 point' : `${points} points`);
@@ -50,6 +50,15 @@ export function Legend() {
         <View style={onField}>
           <BotPiece side="left" squareSize={BOT_SIZE} state="shielded" itemCount={0} />
         </View>
+      </Entry>
+      <Entry words="The large diamond on the bar: the turn that decided the match">
+        <Diamond size={18} />
+      </Entry>
+      <Entry words="Small diamonds: when you dropped the most, or the rival brought the most home">
+        <Diamond size={10} />
+      </Entry>
+      <Entry words="The boxes beside the field: what each bot carried when it read its rules">
+        <PieceTile name="turnip" size={16} />
       </Entry>
       <Entry words="High marks on the bar: items brought home, by you and by the rival">
         <EventMark kind="banked" side="left" />

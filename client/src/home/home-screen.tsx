@@ -3,7 +3,7 @@ import { useRouter } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Icon, Piece } from '@/art';
-import { FRIEND_ID } from '@/play';
+import { FRIEND_ID, rulesAddress } from '@/play';
 import { isRivalOpen, nextRival } from '@/progress';
 import { useGame, wholeLimits } from '@/saved';
 import { useLook } from '@/theme';
@@ -26,7 +26,7 @@ export function HomeScreen() {
 
 function OwnBot() {
   const router = useRouter();
-  const { bot } = useGame().game;
+  const { bot, defeatedRivalIds } = useGame().game;
   return (
     <Card>
       <View style={styles.row}>
@@ -36,7 +36,10 @@ function OwnBot() {
           <Words tone="quiet">{bot.length === 1 ? '1 rule' : `${bot.length} rules`}</Words>
         </View>
       </View>
-      <Button label="Change your rules" onPress={() => router.push('/rules')} />
+      <Button
+        label="Change your rules"
+        onPress={() => router.push(rulesAddress(defeatedRivalIds))}
+      />
     </Card>
   );
 }

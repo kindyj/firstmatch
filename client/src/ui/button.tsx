@@ -16,9 +16,18 @@ type ButtonProps = {
   kind?: 'main' | 'plain';
   icon?: IconName;
   isDisabled?: boolean;
+  /** Less room at its sides, for a row of several. */
+  isSnug?: boolean;
 };
 
-export function Button({ label, onPress, kind = 'plain', icon, isDisabled = false }: ButtonProps) {
+export function Button({
+  label,
+  onPress,
+  kind = 'plain',
+  icon,
+  isDisabled = false,
+  isSnug = false,
+}: ButtonProps) {
   const { colors, shape } = useLook();
   const isMain = kind === 'main';
   const color = isMain ? colors.on_accent : colors.text;
@@ -31,6 +40,7 @@ export function Button({ label, onPress, kind = 'plain', icon, isDisabled = fals
       style={({ pressed }) => [
         styles.button,
         isMain ? styles.main : styles.plain,
+        isSnug && styles.snug,
         {
           borderRadius: shape.buttonRadius,
           backgroundColor: isMain ? colors.accent : 'transparent',
@@ -127,6 +137,7 @@ const styles = StyleSheet.create({
   },
   main: { minHeight: 58 },
   plain: { minHeight: THUMB },
+  snug: { paddingHorizontal: 9 },
   label: { flexShrink: 1 },
   icon: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
   wide: { width: 84 },

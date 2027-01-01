@@ -11,7 +11,8 @@ export type IconName =
   | 'less'
   | 'more'
   | 'check'
-  | 'lock';
+  | 'lock'
+  | 'bars';
 
 /** The signs on buttons. Drawn, because the signs of a font look different on every device. */
 export function iconOf(name: IconName, color: string): Picture {
@@ -39,6 +40,8 @@ export function iconOf(name: IconName, color: string): Picture {
         box([10, 54, 40, 16], color, { turnDegrees: 45 }),
         box([26, 42, 70, 16], color, { turnDegrees: -50 }),
       ];
+    case 'bars':
+      return [18, 43, 68].map((y) => box([6, y, 88, 14], color));
     case 'lock':
       return [
         box([28, 8, 44, 56], 'transparent', { radius: 22, outline: { width: 10, color } }),

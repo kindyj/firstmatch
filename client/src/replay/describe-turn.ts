@@ -20,6 +20,8 @@ export type Told = {
   readonly vocabulary: Vocabulary;
   readonly settings: DuelSettings;
   readonly marked: MarkedTurn;
+  /** Where each rule of the bot stands on the screen, counted from 1. */
+  readonly ruleNumbers: readonly number[];
 };
 
 function describeEvent(event: DuelEvent, frameIndex: number, told: Told): string {
@@ -30,9 +32,7 @@ function describeEvent(event: DuelEvent, frameIndex: number, told: Told): string
   }
   const worth = countOf(spilledPoints(replay, frameIndex, event.side, settings), 'point');
   const spilled = `${event.spilledItemCount}, worth ${worth}`;
-  return isMine
-    ? `you are knocked over and spill ${spilled}`
-    : `${rivalName} is knocked over and spills ${spilled}`;
+  return isMine ? `you spill ${spilled}` : `${rivalName} spills ${spilled}`;
 }
 
 /** What is added on the turn that decided the match. */
@@ -58,13 +58,16 @@ function describeMark(reason: MarkReason, { replay, rivalName }: Told): string {
 }
 
 /** Why the player's bot did what it did, when nothing else happened. */
-function describeDeed({ firedRuleIndex, wasStunned }: BotFrame, { bot, vocabulary }: Told): string {
+function describeDeed(
+  { firedRuleIndex, wasStunned }: BotFrame,
+  { bot, vocabulary, ruleNumbers }: Told,
+): string {
   if (wasStunned) return 'knocked over, so your bot sits it out';
   const rule = firedRuleIndex === null ? undefined : bot[firedRuleIndex];
   if (firedRuleIndex === null || rule === undefined) {
     return 'no rule can be followed, so your bot stands still';
   }
-  return `rule ${firedRuleIndex + 1}, ${describeAction(vocabulary, rule.action)}`;
+  return `rule ${ruleNumbers[firedRuleIndex] ?? firedRuleIndex + 1}, ${describeAction(vocabulary, rule.action)}`;
 }
 
 /** One sentence on a turn: what happened, or else which rule was followed. */

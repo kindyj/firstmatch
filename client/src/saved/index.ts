@@ -1,5 +1,6 @@
 export { deviceSaveFile } from './device-save-file';
 export {
+  freshGame,
   lightings,
   limitsOf,
   practiceSettings,

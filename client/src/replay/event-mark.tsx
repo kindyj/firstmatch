@@ -20,9 +20,23 @@ export function EventMark({ kind, side }: Pick<DuelEvent, 'kind' | 'side'>) {
   );
 }
 
+/** A turn worth going to, on the scrub bar. */
+export function Diamond({ size }: { size: number }) {
+  const { colors } = useLook();
+  return (
+    <View
+      style={[
+        styles.diamond,
+        { width: size, height: size, backgroundColor: colors.accent, borderColor: colors.ground },
+      ]}
+    />
+  );
+}
+
 const styles = StyleSheet.create({
   space: { width: 3, height: 36 },
   mark: { position: 'absolute', width: 3, height: 9 },
   high: { top: 0 },
   low: { bottom: 0 },
+  diamond: { borderWidth: 1, transform: [{ rotate: '45deg' }] },
 });

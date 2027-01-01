@@ -47,12 +47,21 @@ function tell({ left = {}, events = [], reason }: Turn, frameIndex = 1): string 
     reason === undefined
       ? { frameIndex: 99, reason: 'fellBehind' as const }
       : { frameIndex, reason };
-  const told: Told = { replay, bot, rivalName: 'Magpie', vocabulary, settings, marked };
+  const ruleNumbers = [2];
+  const told: Told = {
+    replay,
+    bot,
+    rivalName: 'Magpie',
+    vocabulary,
+    settings,
+    marked,
+    ruleNumbers,
+  };
   return describeTurn(frameIndex, told);
 }
 
-test('a quiet turn is told by the rule that fired', () => {
-  assert.equal(tell({ left: { firedRuleIndex: 0 } }), 'Turn 1: rule 1, go to the nearest turnip');
+test('a quiet turn is told by the rule that fired, with its number on the screen', () => {
+  assert.equal(tell({ left: { firedRuleIndex: 0 } }), 'Turn 1: rule 2, go to the nearest turnip');
 });
 
 test('a turn without a rule says why the bot stood still', () => {
@@ -67,11 +76,11 @@ test('what happened is told from the side of the player, a spill with its points
   assert.equal(told({ kind: 'banked', side: 'right', points: 4 }), 'Turn 1: Magpie banks 4');
   assert.equal(
     told({ kind: 'knockedOver', side: 'left', spilledItemCount: 2 }),
-    'Turn 1: you are knocked over and spill 2, worth 4 points',
+    'Turn 1: you spill 2, worth 4 points',
   );
   assert.equal(
     told({ kind: 'knockedOver', side: 'right', spilledItemCount: 2 }),
-    'Turn 1: Magpie is knocked over and spills 2, worth 4 points',
+    'Turn 1: Magpie spills 2, worth 4 points',
   );
 });
 
