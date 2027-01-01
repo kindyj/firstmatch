@@ -86,7 +86,15 @@ test('what happened is told from the side of the player, a spill with its points
 
 test('the turn that decided the match says how', () => {
   const events: DuelEvent[] = [{ kind: 'banked', side: 'left', points: 8 }];
-  assert.equal(tell({ events, reason: 'wentAhead' }), 'Turn 1: you bank 8, and you lead for good');
+  assert.equal(tell({ events, reason: 'wentAhead' }), 'Turn 1: you bank 8 and lead for good');
+  const both: DuelEvent[] = [
+    { kind: 'banked', side: 'left', points: 2 },
+    { kind: 'banked', side: 'right', points: 5 },
+  ];
+  assert.equal(
+    tell({ events: both, reason: 'fellBehind' }),
+    'Turn 1: you bank 2, and Magpie banks 5 and leads for good',
+  );
   assert.equal(tell({ reason: 'leftInBag' }), 'Turn 1: the match ends with 2 still in your bag');
   assert.equal(tell({ reason: 'nobodyScored' }, 0), 'Turn 0: nobody scored in this match');
 });

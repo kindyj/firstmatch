@@ -6,6 +6,7 @@ import {
   type DuelSettings,
   type Replay,
   type ReplayFrame,
+  type Side,
   type Vocabulary,
 } from '@firstmatch/shared';
 
@@ -36,25 +37,30 @@ function describeEvent(event: DuelEvent, frameIndex: number, told: Told): string
 }
 
 /** What is added on the turn that decided the match. */
-function describeMark(reason: MarkReason, { replay, rivalName }: Told): string {
+function describeMark(reason: MarkReason, { replay }: Told): string {
   const carried = replay.frames.at(-1)?.bots.left.bag.length ?? 0;
   switch (reason) {
+    // All four are said with what happened on the turn.
     case 'knockedOver':
     case 'knockedRivalOver':
+    case 'fellBehind':
+    case 'wentAhead':
       return '';
     case 'leftInBag':
       return `the match ends with ${carried} still in your bag`;
     case 'stoodStill':
       return 'no rule can be followed, and your bot stands still for a long time';
-    case 'fellBehind':
-      return `${rivalName} leads for good`;
-    case 'wentAhead':
-      return 'you lead for good';
     case 'madeLevel':
       return 'the scores are level for the last time';
     case 'nobodyScored':
       return 'nobody scored in this match';
   }
+}
+
+/** Who took the lead for good on the marked turn, if that is why it is marked. */
+function leaderBy(reason: MarkReason): Side | null {
+  if (reason === 'wentAhead') return 'left';
+  return reason === 'fellBehind' ? 'right' : null;
 }
 
 /** Why the player's bot did what it did, when nothing else happened. */
@@ -77,8 +83,14 @@ export function describeTurn(frameIndex: number, told: Told): string {
   const { reason, frameIndex: markedFrameIndex } = told.marked;
   const mark = frameIndex === markedFrameIndex ? describeMark(reason, told) : '';
   if (frameIndex === 0) return `Turn 0: ${mark === '' ? 'the match begins' : mark}`;
-  const parts = [...frame.events.map((event) => describeEvent(event, frameIndex, told)), mark];
-  const happened = parts.filter((part) => part !== '').join(', and ');
+  const leader = frameIndex === markedFrameIndex ? leaderBy(reason) : null;
+  // The one who takes the lead is told last, with that after it.
+  const events = frame.events.toSorted(
+    (one, other) => Number(one.side === leader) - Number(other.side === leader),
+  );
+  const parts = [...events.map((event) => describeEvent(event, frameIndex, told)), mark];
+  const lead = leader === null ? '' : ` and ${leader === 'left' ? 'lead' : 'leads'} for good`;
+  const happened = parts.filter((part) => part !== '').join(', and ') + lead;
   return `Turn ${frameIndex}: ${happened === '' ? describeDeed(frame.bots.left, told) : happened}`;
 }
 

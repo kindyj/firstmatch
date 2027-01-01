@@ -140,7 +140,7 @@ const styles = StyleSheet.create({
   snug: { minWidth: THUMB, paddingHorizontal: 9, paddingVertical: 0 },
   label: { flexShrink: 1 },
   icon: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
-  wide: { width: 84 },
+  wide: { width: 76 },
   faded: { opacity: 0.45 },
   card: { padding: 14, gap: 10 },
 });

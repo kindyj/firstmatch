@@ -5,10 +5,17 @@ import { Piece } from '@/art';
 import { useLook } from '@/theme';
 import { Words } from '@/ui';
 
-type Props = { side: Side; squareSize: number; state: BotFrame['state']; itemCount: number };
+type Props = {
+  side: Side;
+  squareSize: number;
+  state: BotFrame['state'];
+  itemCount: number;
+  /** In the top row the edge of the field would cut off a count that stands out above the bot. */
+  isInTopRow?: boolean;
+};
 
 /** A bot in its square: lying down when knocked over, ringed when shielded, and what it carries. */
-export function BotPiece({ side, squareSize, state, itemCount }: Props) {
+export function BotPiece({ side, squareSize, state, itemCount, isInTopRow = false }: Props) {
   const { field } = useLook();
   return (
     <View style={{ width: squareSize, height: squareSize }}>
@@ -20,15 +27,17 @@ export function BotPiece({ side, squareSize, state, itemCount }: Props) {
       <View style={[styles.bot, state === 'stunned' && styles.stunned]}>
         <Piece name={side === 'left' ? 'mine' : 'rival'} size={squareSize * 0.92} />
       </View>
-      {itemCount > 0 && <ItemCount side={side} count={itemCount} />}
+      {itemCount > 0 && <ItemCount side={side} count={itemCount} top={isInTopRow ? 0 : -5} />}
     </View>
   );
 }
 
-function ItemCount({ side, count }: { side: Side; count: number }) {
+function ItemCount({ side, count, top }: { side: Side; count: number; top: number }) {
   const { field } = useLook();
   return (
-    <View style={[styles.count, { backgroundColor: side === 'left' ? field.mine : field.rival }]}>
+    <View
+      style={[styles.count, { top, backgroundColor: side === 'left' ? field.mine : field.rival }]}
+    >
       <Words isBold isCentered size="small" allowFontScaling={false} style={styles.number}>
         {count}
       </Words>
@@ -42,8 +51,7 @@ const styles = StyleSheet.create({
   shield: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, borderWidth: 2 },
   count: {
     position: 'absolute',
-    top: -5,
-    right: -5,
+    right: -2,
     minWidth: 16,
     height: 16,
     borderRadius: 8,

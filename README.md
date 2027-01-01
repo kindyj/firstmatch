@@ -6,9 +6,9 @@ What was decided about the game is in [`docs/decisions/0001-the-game.md`](docs/d
 
 ## Status
 
-Not live. What is built is the ground an app stands on: a server with a database, a landing page, one empty screen for the website and the iPhone, the checks and the deploy scripts.
+Practice is built: eight rivals, each on one screen where a match plays over the player's rules and the rules are changed in place. It runs on the website and the iPhone from one codebase. The engine of the duel is in `shared/src`: the rules, the matches, the rivals and the search that checks a challenge's balance.
 
-The engine of the duel is built too, in `shared/src`: the rules, the matches, eight practice rivals and the search that checks a challenge's balance. No screen uses it yet.
+Under it stands a server with a database, a landing page, the checks and the deploy scripts. The weekly challenge is not built.
 
 ## Running it
 

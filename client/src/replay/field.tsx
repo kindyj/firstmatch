@@ -131,7 +131,13 @@ function MovingBot({ side, bot, stepDurationMs, squareSize, fieldSizeSquares }: 
         { transform: [{ translateX: position.x }, { translateY: position.y }] },
       ]}
     >
-      <BotPiece side={side} squareSize={squareSize} state={bot.state} itemCount={bot.bag.length} />
+      <BotPiece
+        side={side}
+        squareSize={squareSize}
+        state={bot.state}
+        itemCount={bot.bag.length}
+        isInTopRow={y === 0}
+      />
     </Animated.View>
   );
 }

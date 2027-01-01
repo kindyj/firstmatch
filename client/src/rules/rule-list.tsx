@@ -143,7 +143,7 @@ const TARGET_HEIGHT = 4;
 
 const styles = StyleSheet.create({
   list: { gap: GAP },
-  held: { zIndex: 1, opacity: 0.85 },
+  held: { zIndex: 1 },
   target: {
     position: 'absolute',
     left: 0,
