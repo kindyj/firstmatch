@@ -55,7 +55,24 @@ The server migrates the database as it starts. A deploy with a migration waits f
 
 ## The iPhone app
 
-`client/eas.json` builds it with Expo's service. The first build needs `eas init` in `client/`, which writes the project's id into `client/app.json`. The bundle identifier `com.firstmatch.app` cannot be changed once a build has reached App Store Connect. The icon in `client/assets/images/` is a placeholder.
+`client/eas.json` builds it with Expo's service. The bundle identifier `com.firstmatch.app` cannot be changed now that a build has reached App Store Connect.
+
+**A release to TestFlight needs no prompt and no Apple sign-in.** From `client/`, on Node 26:
+
+```
+npx eas-cli@latest build --platform ios --profile production --auto-submit --non-interactive
+```
+
+It builds `main` as checked out, then uploads the build to TestFlight. Each build counts against the Expo plan's monthly builds, so release when there is something to play, not on every merge. `npx eas-cli@latest build:view <id> --json` and `submit:list -p ios --json` report how each ended; `submit:status --platform ios --profile production --json` reads Apple's side.
+
+What makes that work, set up once on 2026-12-31:
+
+- **The project's id** in `client/app.json`, written by `eas init`.
+- **The signing credentials**, kept by Expo. The owner made them with `eas-cli credentials --platform ios`, which signs in to Apple. A provisioning profile lasts 12 months; Expo's documentation says a team App Store Connect key can renew it.
+- **The app's record in App Store Connect and an App Store Connect key**, both made by the owner's first `eas-cli submit`, which signs in to Apple. Expo keeps the key; no file here holds it.
+- **`ascAppId` in `client/eas.json`**, the app's own number in the store. A submit with no prompts stops without it ("Set ascAppId in the submit profile"). It is not a credential: it is in the app's public App Store address.
+
+A new app needs the two owner's steps again, because each makes something at Apple under the owner's sign-in. Expo's pages on this: <https://docs.expo.dev/build/building-on-ci/> and <https://docs.expo.dev/submit/ios/>.
 
 ## Looking at the live app
 

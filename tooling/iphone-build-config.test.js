@@ -36,8 +36,14 @@ test('a preview profile is for internal distribution', () => {
   assert.equal(eas_config.build.preview.distribution, 'internal');
 });
 
+test('a submit with no prompts finds the app in App Store Connect', () => {
+  // The app's own number in the store, which is public: it is in the app's App Store address.
+  assert.match(eas_config.submit.production.ios.ascAppId, /^\d+$/);
+});
+
 test('neither file holds an Apple account or a credential', () => {
   for (const [name, value] of properties({ eas_config, app_config })) {
+    if (name === 'ascAppId') continue;
     assert.doesNotMatch(name, CREDENTIAL_KEY);
     if (typeof value === 'string') assert.doesNotMatch(value, CREDENTIAL_VALUE, name);
   }
