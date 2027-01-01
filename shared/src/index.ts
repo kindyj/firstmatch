@@ -5,6 +5,7 @@ export {
   checkBot,
   createBotSchema,
   decodeBot,
+  describeAction,
   describeCheck,
   describeCondition,
   describeRule,

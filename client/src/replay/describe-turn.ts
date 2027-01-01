@@ -1,53 +1,83 @@
 import {
-  describeRule,
+  describeAction,
   type Bot,
   type BotFrame,
   type DuelEvent,
+  type DuelSettings,
+  type Replay,
   type ReplayFrame,
   type Vocabulary,
 } from '@firstmatch/shared';
 
-export type TurnWords = {
-  /** The rule that fired, counted from 1, or null when none did. */
-  readonly ruleNumber: number | null;
-  readonly words: string;
-};
-
-/** What is said of a turn on which no rule fired. */
-export const stillWords = {
-  start: 'The match begins',
-  stunned: 'Knocked over, so it sits this turn out',
-  noRule: 'No rule can be followed, so it stands still',
-} as const;
-
-/** Says why the player's bot did what the frame shows. */
-export function describeTurn(
-  { firedRuleIndex, wasStunned }: BotFrame,
-  frameIndex: number,
-  bot: Bot,
-  vocabulary: Vocabulary,
-): TurnWords {
-  if (frameIndex === 0) return { ruleNumber: null, words: stillWords.start };
-  if (wasStunned) return { ruleNumber: null, words: stillWords.stunned };
-  const rule = firedRuleIndex === null ? undefined : bot[firedRuleIndex];
-  if (firedRuleIndex === null || rule === undefined) {
-    return { ruleNumber: null, words: stillWords.noRule };
-  }
-  return { ruleNumber: firedRuleIndex + 1, words: describeRule(vocabulary, rule) };
-}
-
-export function describeEvent(event: DuelEvent, rivalName: string): string {
-  const isMine = event.side === 'left';
-  if (event.kind === 'banked') {
-    const points = countOf(event.points, 'point');
-    return isMine ? `You bank ${points}` : `${rivalName} banks ${points}`;
-  }
-  return isMine
-    ? `You are knocked over and spill ${event.spilledItemCount}`
-    : `${rivalName} is knocked over and spills ${event.spilledItemCount}`;
-}
+import { spilledPoints, type MarkedTurn, type MarkReason } from './marked-turn.ts';
 
 const countOf = (count: number, noun: string) => `${count} ${noun}${count === 1 ? '' : 's'}`;
+
+export type Told = {
+  readonly replay: Replay;
+  readonly bot: Bot;
+  readonly rivalName: string;
+  readonly vocabulary: Vocabulary;
+  readonly settings: DuelSettings;
+  readonly marked: MarkedTurn;
+};
+
+function describeEvent(event: DuelEvent, frameIndex: number, told: Told): string {
+  const { replay, rivalName, settings } = told;
+  const isMine = event.side === 'left';
+  if (event.kind === 'banked') {
+    return isMine ? `you bank ${event.points}` : `${rivalName} banks ${event.points}`;
+  }
+  const worth = countOf(spilledPoints(replay, frameIndex, event.side, settings), 'point');
+  const spilled = `${event.spilledItemCount}, worth ${worth}`;
+  return isMine
+    ? `you are knocked over and spill ${spilled}`
+    : `${rivalName} is knocked over and spills ${spilled}`;
+}
+
+/** What is added on the turn that decided the match. */
+function describeMark(reason: MarkReason, { replay, rivalName }: Told): string {
+  const carried = replay.frames.at(-1)?.bots.left.bag.length ?? 0;
+  switch (reason) {
+    case 'knockedOver':
+    case 'knockedRivalOver':
+      return '';
+    case 'leftInBag':
+      return `the match ends with ${carried} still in your bag`;
+    case 'stoodStill':
+      return 'no rule can be followed, and your bot stands still for a long time';
+    case 'fellBehind':
+      return `${rivalName} leads for good`;
+    case 'wentAhead':
+      return 'you lead for good';
+    case 'madeLevel':
+      return 'the scores are level for the last time';
+    case 'nobodyScored':
+      return 'nobody scored in this match';
+  }
+}
+
+/** Why the player's bot did what it did, when nothing else happened. */
+function describeDeed({ firedRuleIndex, wasStunned }: BotFrame, { bot, vocabulary }: Told): string {
+  if (wasStunned) return 'knocked over, so your bot sits it out';
+  const rule = firedRuleIndex === null ? undefined : bot[firedRuleIndex];
+  if (firedRuleIndex === null || rule === undefined) {
+    return 'no rule can be followed, so your bot stands still';
+  }
+  return `rule ${firedRuleIndex + 1}, ${describeAction(vocabulary, rule.action)}`;
+}
+
+/** One sentence on a turn: what happened, or else which rule was followed. */
+export function describeTurn(frameIndex: number, told: Told): string {
+  const frame = told.replay.frames[frameIndex];
+  if (frame === undefined) return '';
+  const { reason, frameIndex: markedFrameIndex } = told.marked;
+  const mark = frameIndex === markedFrameIndex ? describeMark(reason, told) : '';
+  if (frameIndex === 0) return `Turn 0: ${mark === '' ? 'the match begins' : mark}`;
+  const parts = [...frame.events.map((event) => describeEvent(event, frameIndex, told)), mark];
+  const happened = parts.filter((part) => part !== '').join(', and ');
+  return `Turn ${frameIndex}: ${happened === '' ? describeDeed(frame.bots.left, told) : happened}`;
+}
 
 /** The field in words, for a person who does not see it. */
 export function describeField({ bots, turnips, gold }: ReplayFrame, rivalName: string): string {

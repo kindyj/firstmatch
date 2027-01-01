@@ -4,60 +4,89 @@ import { test } from 'node:test';
 import {
   createDuelVocabulary,
   defaultDuelChallenge,
-  type BotFrame,
   type Bot,
+  type BotFrame,
+  type DuelEvent,
+  type Replay,
 } from '@firstmatch/shared';
 
-import { describeEvent, describeField, describeTurn } from './describe-turn.ts';
+import { describeField, describeTurn, type Told } from './describe-turn.ts';
+import type { MarkReason } from './marked-turn.ts';
 
-const vocabulary = createDuelVocabulary(defaultDuelChallenge.settings);
+const { settings } = defaultDuelChallenge;
+const vocabulary = createDuelVocabulary(settings);
 const bot: Bot = [{ join: 'and', conditions: [{ check: 'always' }], action: 'goToTurnip' }];
 const still: BotFrame = {
   square: 0,
-  bag: [],
-  bagWeight: 0,
+  bag: ['turnip', 'gold'],
+  bagWeight: 2,
   score: 0,
   state: 'ready',
   firedRuleIndex: null,
   wasStunned: false,
 };
 
-test('a turn is told by the rule that fired', () => {
-  assert.deepEqual(describeTurn({ ...still, firedRuleIndex: 0 }, 4, bot, vocabulary), {
-    ruleNumber: 1,
-    words: 'Always go to the nearest turnip',
+type Turn = { left?: Partial<BotFrame>; events?: DuelEvent[]; reason?: MarkReason };
+
+function tell({ left = {}, events = [], reason }: Turn, frameIndex = 1): string {
+  const frameOf = (mine: BotFrame, happened: DuelEvent[]) => ({
+    bots: { left: mine, right: still },
+    turnips: [],
+    gold: [],
+    events: happened,
   });
+  const replay: Replay = {
+    kind: 'duel',
+    seed: 1,
+    fieldSizeSquares: 9,
+    homes: { left: 64, right: 16 },
+    rocks: [],
+    frames: [frameOf(still, []), frameOf({ ...still, ...left }, events)],
+  };
+  const marked =
+    reason === undefined
+      ? { frameIndex: 99, reason: 'fellBehind' as const }
+      : { frameIndex, reason };
+  const told: Told = { replay, bot, rivalName: 'Magpie', vocabulary, settings, marked };
+  return describeTurn(frameIndex, told);
+}
+
+test('a quiet turn is told by the rule that fired', () => {
+  assert.equal(tell({ left: { firedRuleIndex: 0 } }), 'Turn 1: rule 1, go to the nearest turnip');
 });
 
 test('a turn without a rule says why the bot stood still', () => {
-  assert.deepEqual(describeTurn(still, 0, bot, vocabulary).words, 'The match begins');
-  assert.match(describeTurn(still, 4, bot, vocabulary).words, /^No rule can be followed/);
-  assert.match(
-    describeTurn({ ...still, wasStunned: true }, 4, bot, vocabulary).words,
-    /^Knocked over/,
-  );
-  assert.equal(describeTurn(still, 4, bot, vocabulary).ruleNumber, null);
+  assert.equal(tell({}, 0), 'Turn 0: the match begins');
+  assert.match(tell({}), /no rule can be followed, so your bot stands still$/);
+  assert.match(tell({ left: { wasStunned: true } }), /knocked over, so your bot sits it out$/);
 });
 
-test('what happened is told from the side of the player', () => {
-  const told = (event: Parameters<typeof describeEvent>[0]) => describeEvent(event, 'Magpie');
-  assert.equal(told({ kind: 'banked', side: 'left', points: 1 }), 'You bank 1 point');
-  assert.equal(told({ kind: 'banked', side: 'right', points: 4 }), 'Magpie banks 4 points');
+test('what happened is told from the side of the player, a spill with its points', () => {
+  const told = (event: DuelEvent) => tell({ events: [event] });
+  assert.equal(told({ kind: 'banked', side: 'left', points: 1 }), 'Turn 1: you bank 1');
+  assert.equal(told({ kind: 'banked', side: 'right', points: 4 }), 'Turn 1: Magpie banks 4');
   assert.equal(
-    told({ kind: 'knockedOver', side: 'left', spilledItemCount: 3 }),
-    'You are knocked over and spill 3',
+    told({ kind: 'knockedOver', side: 'left', spilledItemCount: 2 }),
+    'Turn 1: you are knocked over and spill 2, worth 4 points',
   );
   assert.equal(
-    told({ kind: 'knockedOver', side: 'right', spilledItemCount: 1 }),
-    'Magpie is knocked over and spills 1',
+    told({ kind: 'knockedOver', side: 'right', spilledItemCount: 2 }),
+    'Turn 1: Magpie is knocked over and spills 2, worth 4 points',
   );
+});
+
+test('the turn that decided the match says how', () => {
+  const events: DuelEvent[] = [{ kind: 'banked', side: 'left', points: 8 }];
+  assert.equal(tell({ events, reason: 'wentAhead' }), 'Turn 1: you bank 8, and you lead for good');
+  assert.equal(tell({ reason: 'leftInBag' }), 'Turn 1: the match ends with 2 still in your bag');
+  assert.equal(tell({ reason: 'nobodyScored' }, 0), 'Turn 0: nobody scored in this match');
 });
 
 test('the field is told in words, for a person who does not see it', () => {
   const frame = {
     bots: {
-      left: { ...still, score: 1, bag: ['turnip', 'gold'] as const },
-      right: { ...still, score: 4, state: 'stunned' as const },
+      left: { ...still, score: 1 },
+      right: { ...still, bag: [], score: 4, state: 'stunned' as const },
     },
     turnips: [3, 4],
     gold: [7],

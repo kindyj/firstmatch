@@ -19,5 +19,5 @@ export {
   type Situation,
 } from './follow-rules.ts';
 export { checkBot, createBotSchema, type BotLimits, type BotVerdict } from './check-bot.ts';
-export { describeCheck, describeCondition, describeRule } from './describe-rule.ts';
+export { describeAction, describeCheck, describeCondition, describeRule } from './describe-rule.ts';
 export { decodeBot, encodeBot } from './bot-code.ts';
