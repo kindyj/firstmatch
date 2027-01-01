@@ -10,7 +10,7 @@ import { MatchView } from './match-view';
 import { FRIEND_ID, type Opponent } from './opponent';
 import { SeriesHeader } from './series-header';
 import { describeSeries } from './series-words';
-import type { SeriesRun } from './series-run';
+import type { News, SeriesRun } from './series-run';
 import { useSeries } from './use-series';
 
 type Props = { opponent: Opponent; isInFront: boolean };
@@ -22,7 +22,7 @@ export function Duel({ opponent, isInFront }: Props) {
   const [isGuided, setIsGuided] = useState(
     () => opponent.id !== FRIEND_ID && isNewPlayer(game, freshGame.bot),
   );
-  const [news, setNews] = useState<readonly string[] | null>(null);
+  const [news, setNews] = useState<News | null>(null);
   const editing = useEditing({
     bot: game.bot,
     vocabulary: limits.vocabulary,
@@ -33,12 +33,12 @@ export function Duel({ opponent, isInFront }: Props) {
     opponent,
     bot: botToPlay(editing.editing),
     mapsNumber: game.seriesCount,
-    onPlayed: ({ outcome }: SeriesRun) => {
+    onPlayed: ({ outcome, showingNumber }: SeriesRun) => {
       const recorded = recordSeries(game.defeatedRivalIds, opponent.id, outcome);
       if (!recorded.isNewlyBeaten) return;
       const { defeatedRivalIds } = recorded;
       update((current) => ({ ...current, defeatedRivalIds }));
-      setNews(recorded.unlockedChecks);
+      setNews({ unlockedChecks: recorded.unlockedChecks, showingNumber });
     },
   });
 

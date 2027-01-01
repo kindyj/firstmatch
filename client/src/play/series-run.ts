@@ -22,6 +22,12 @@ export type SeriesRun = {
   readonly showingNumber: number;
 };
 
+/** A rival beaten for the first time: what that unlocked, and the match that was in front then. */
+export type News = {
+  readonly unlockedChecks: readonly string[];
+  readonly showingNumber: number;
+};
+
 const PRACTICE_SEED = 1;
 
 /** The seed of a set of practice maps. Every device gets the same sets in the same order. */

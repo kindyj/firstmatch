@@ -13,8 +13,11 @@ import type { GuideStep } from './first-run';
 import { Guide } from './guide';
 import type { Opponent } from './opponent';
 import { SeriesReport } from './series-report';
-import type { SeriesRun } from './series-run';
+import type { News, SeriesRun } from './series-run';
 import type { useListScroll } from './use-list-scroll';
+
+/** The line above the rules that tells a new player what to press. */
+const HINT_HEIGHT = 30;
 
 type Props = {
   run: SeriesRun;
@@ -23,7 +26,7 @@ type Props = {
   editing: RuleEditing;
   notes: readonly Verdict[];
   ruleNumbers: readonly number[];
-  news: readonly string[] | null;
+  news: News | null;
   guide: { step: GuideStep; onSkip: () => void };
   scroll: ReturnType<typeof useListScroll>;
   onShow: (matchIndex: number) => void;
@@ -39,7 +42,7 @@ export function RulesPanel(props: Props) {
   return (
     <>
       <UnsavedNotice />
-      {news !== null && <News name={opponent.name} unlockedChecks={news} />}
+      {news !== null && <NewsBox name={opponent.name} unlockedChecks={news.unlockedChecks} />}
       <Guide {...guide} />
       <View onLayout={scroll.onListLayout}>
         <RuleList
@@ -49,7 +52,8 @@ export function RulesPanel(props: Props) {
           onDragging={scroll.setIsDragging}
           onPlace={(place) => {
             scroll.setPlace(place);
-            if (place.id === openId) scroll.bringInSight(place.id);
+            if (place.id === openId)
+              scroll.bringInSight(place.id, guide.step === 'over' ? 0 : HINT_HEIGHT);
           }}
         />
       </View>
@@ -94,10 +98,10 @@ function NextRival() {
   );
 }
 
-type NewsProps = { name: string; unlockedChecks: readonly string[] };
+type NewsBoxProps = { name: string; unlockedChecks: readonly string[] };
 
 /** What beating a rival for the first time opened, and the way on. */
-function News({ name, unlockedChecks }: NewsProps) {
+function NewsBox({ name, unlockedChecks }: NewsBoxProps) {
   const { colors, shape } = useLook();
   const checks = unlockedChecks.map((check) => describeCheck(wholeLimits.vocabulary, check));
   return (

@@ -91,7 +91,9 @@ const styles = StyleSheet.create({
   words: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 6 },
   plain: { paddingVertical: 4 },
   word: {
+    minWidth: THUMB,
     minHeight: THUMB,
+    alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 9,
     paddingVertical: 4,

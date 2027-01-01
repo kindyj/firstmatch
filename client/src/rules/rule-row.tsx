@@ -103,7 +103,6 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'stretch', gap: 6 },
   rule: {
     flex: 1,
-    minHeight: THUMB,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
@@ -112,6 +111,12 @@ const styles = StyleSheet.create({
   },
   faded: { opacity: 0.75 },
   number: { minWidth: 16 },
-  sentence: { flex: 1, alignSelf: 'stretch', justifyContent: 'center', paddingVertical: 5 },
+  sentence: {
+    flex: 1,
+    minHeight: THUMB,
+    alignSelf: 'stretch',
+    justifyContent: 'center',
+    paddingVertical: 5,
+  },
   note: { width: 72, justifyContent: 'center' },
 });

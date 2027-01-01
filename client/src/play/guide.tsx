@@ -1,8 +1,8 @@
 import { StyleSheet, View } from 'react-native';
 
-import { Icon, PieceTile } from '@/art';
+import { Icon } from '@/art';
 import { useLook } from '@/theme';
-import { Button, Card, Words } from '@/ui';
+import { Button, Words } from '@/ui';
 
 import type { GuideStep } from './first-run';
 
@@ -14,25 +14,27 @@ const stepWords: Readonly<Record<Exclude<GuideStep, 'over'>, string>> = {
 
 /** Tells a new player what is missing, and which thing to press. It never says what to pick. */
 export function Guide({ step, onSkip }: { step: GuideStep; onSkip: () => void }) {
-  const { colors } = useLook();
+  const { colors, shape } = useLook();
   if (step === 'over') return null;
   return (
     <>
       {step === 'firstBlank' && (
-        <Card>
-          <View style={styles.row}>
-            <View aria-hidden style={styles.pieces}>
-              <PieceTile name="turnip" size={20} />
-              <Icon name="forward" color={colors.quiet} size={12} />
-              <PieceTile name="myHome" size={20} />
-            </View>
-            <View style={styles.words} />
-            <Button isSnug label="Skip" onPress={onSkip} />
-          </View>
-          <Words size="small">
+        <View
+          style={[
+            styles.card,
+            styles.row,
+            {
+              borderColor: colors.line,
+              borderRadius: Math.min(shape.cornerRadius, 14),
+              backgroundColor: colors.raised,
+            },
+          ]}
+        >
+          <Words size="small" style={styles.words}>
             Food scores only once it is carried home. This bot has no rule that takes it home.
           </Words>
-        </Card>
+          <Button isSnug label="Skip" onPress={onSkip} />
+        </View>
       )}
       <View role="status" style={styles.row}>
         <Icon name="down" color={colors.danger} size={12} />
@@ -46,6 +48,6 @@ export function Guide({ step, onSkip }: { step: GuideStep; onSkip: () => void })
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  pieces: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  card: { padding: 8, borderWidth: 1 },
   words: { flex: 1 },
 });

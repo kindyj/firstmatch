@@ -29,33 +29,37 @@ export function Sheet({ title, maxHeight, onClose, children }: Props) {
       onRequestClose={onClose}
       aria-label={title}
     >
-      <Pressable aria-hidden tabIndex={-1} onPress={onClose} style={styles.above} />
-      <View
-        style={[
-          styles.sheet,
-          {
-            maxHeight,
-            paddingBottom: bottom,
-            backgroundColor: colors.ground,
-            borderTopColor: colors.highlight,
-            borderTopLeftRadius: radius,
-            borderTopRightRadius: radius,
-          },
-        ]}
-      >
-        <View style={styles.heading}>
-          <Words role="heading" size="heading" style={styles.title}>
-            {title}
-          </Words>
-          <Button label="Done" onPress={onClose} />
+      <View style={styles.screen}>
+        <View
+          style={[
+            styles.sheet,
+            {
+              maxHeight,
+              paddingBottom: bottom,
+              backgroundColor: colors.ground,
+              borderTopColor: colors.highlight,
+              borderTopLeftRadius: radius,
+              borderTopRightRadius: radius,
+            },
+          ]}
+        >
+          <View style={styles.heading}>
+            <Words role="heading" size="heading" style={styles.title}>
+              {title}
+            </Words>
+            <Button label="Done" onPress={onClose} />
+          </View>
+          <ScrollView contentContainerStyle={styles.content}>{children}</ScrollView>
         </View>
-        <ScrollView contentContainerStyle={styles.content}>{children}</ScrollView>
+        {/* After the sheet, and drawn above it, so that the first thing in reach is in the sheet. */}
+        <Pressable role="button" aria-label="Close" onPress={onClose} style={styles.above} />
       </View>
     </Modal>
   );
 }
 
 const styles = StyleSheet.create({
+  screen: { flex: 1, flexDirection: 'column-reverse' },
   above: { flex: 1, cursor: 'auto' },
   sheet: { width: '100%', maxWidth: 560, alignSelf: 'center', borderTopWidth: 4 },
   heading: {

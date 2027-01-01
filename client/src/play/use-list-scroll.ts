@@ -26,11 +26,16 @@ export function useListScroll() {
     ref.current?.scrollTo({ y, animated: false });
   }
 
-  function bringInSight(id: number): void {
+  /** Scrolls until a rule is seen whole, with some room above it. */
+  function bringInSight(id: number, roomAbove = 0): void {
     const place = places.current.get(id);
     const { listTop, offset } = view.current;
     if (place === undefined || view.current.height === 0) return;
-    const wanted = offsetToShow(view.current, listTop + place.top, place.height);
+    const wanted = offsetToShow(
+      view.current,
+      listTop + place.top - roomAbove,
+      place.height + roomAbove,
+    );
     if (wanted !== offset) scrollTo(wanted);
   }
 

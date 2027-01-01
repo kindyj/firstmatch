@@ -137,7 +137,7 @@ const styles = StyleSheet.create({
   },
   main: { minHeight: 58 },
   plain: { minHeight: THUMB },
-  snug: { paddingHorizontal: 9 },
+  snug: { minWidth: THUMB, paddingHorizontal: 9, paddingVertical: 0 },
   label: { flexShrink: 1 },
   icon: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
   wide: { width: 84 },

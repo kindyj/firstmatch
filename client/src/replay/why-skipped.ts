@@ -52,7 +52,7 @@ function blockedWords(
   const { square, bagWeight } = bots.left;
   const isRivalHome = bots.right.square === homes.right;
   const nearest = (weight: number) =>
-    bagWeight + weight > settings.bagCapacityWeight ? 'bag is full' : 'none there';
+    bagWeight + weight > settings.bagCapacityWeight ? 'bag full' : 'none there';
   switch (action as DuelAction) {
     case 'goToTurnip':
       return nearest(settings.turnipWeight);

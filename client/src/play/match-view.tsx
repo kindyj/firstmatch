@@ -10,7 +10,7 @@ import { guideStep } from './first-run';
 import { MatchLayout } from './match-layout';
 import type { Opponent } from './opponent';
 import { RulesPanel } from './rules-panel';
-import type { SeriesRun } from './series-run';
+import type { News, SeriesRun } from './series-run';
 import { useListScroll } from './use-list-scroll';
 
 type Props = {
@@ -22,8 +22,7 @@ type Props = {
   isHeld: boolean;
   /** Whether the rules are others than those that played, until the next series is over. */
   isStale: boolean;
-  /** What a rival beaten on this visit unlocked. */
-  news: readonly string[] | null;
+  news: News | null;
   isGuided: boolean;
   onSkipGuide: () => void;
   onShow: (matchIndex: number) => void;
@@ -65,10 +64,13 @@ export function MatchView({ header, run, opponent, limits, editing, onShow, ...p
   const firedId = firedNumber === undefined ? undefined : editing.drafts[firedNumber - 1]?.id;
   const step = isGuided ? guideStep(editing.drafts, editing.openId, 1) : 'over';
 
-  const { follow } = scroll;
+  // The news stands above the rules, so the list stays there for the match that brought it.
+  const canFollow = step === 'over' && news?.showingNumber !== showingNumber;
+  const { follow, toTop } = scroll;
   useEffect(() => {
-    if (firedId !== undefined && step === 'over') follow(firedId);
+    if (firedId !== undefined && canFollow) follow(firedId);
   });
+  useEffect(toTop, [showingNumber]);
 
   const told: Told = {
     replay,
@@ -78,10 +80,6 @@ export function MatchView({ header, run, opponent, limits, editing, onShow, ...p
     settings: practiceSettings,
     marked,
     ruleNumbers,
-  };
-  const show = (index: number) => {
-    scroll.toTop();
-    onShow(index);
   };
   return (
     <MatchLayout
@@ -107,7 +105,7 @@ export function MatchView({ header, run, opponent, limits, editing, onShow, ...p
         news={news}
         guide={{ step, onSkip: onSkipGuide }}
         scroll={scroll}
-        onShow={show}
+        onShow={onShow}
       />
     </MatchLayout>
   );
