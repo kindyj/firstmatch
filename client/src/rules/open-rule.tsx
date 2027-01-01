@@ -2,10 +2,11 @@ import type { BotLimits } from '@firstmatch/shared';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { useLook } from '@/theme';
-import { Button, IconButton, THUMB, Words } from '@/ui';
+import { THUMB, Words } from '@/ui';
 
-import { canAddCondition, finishedRule, moveDraft, type DraftRule } from './draft';
+import { canAddCondition, finishedRule, type DraftRule } from './draft';
 import type { RulePart } from './editing';
+import { RuleActions } from './rule-actions';
 import { wordsOf, type SentenceWord } from './sentence';
 import type { RuleEditing } from './use-editing';
 
@@ -14,14 +15,13 @@ type Props = {
   index: number;
   limits: BotLimits;
   editing: RuleEditing;
+  hasActionsInRule: boolean;
 };
 
 /** A rule whose words are buttons. Each opens the choices for that part alone. */
-export function OpenRule({ draft, index, limits, editing }: Props) {
-  const { drafts, openId } = editing;
-  const isOpen = draft.id === openId;
+export function OpenRule({ draft, index, limits, editing, hasActionsInRule }: Props) {
+  const isOpen = draft.id === editing.openId;
   const canAdd = isOpen && canAddCondition(draft, limits);
-  const move = (toIndex: number) => editing.changeList(moveDraft(drafts, draft.id, toIndex));
   return (
     <View style={styles.rule}>
       <View style={styles.words}>
@@ -29,28 +29,7 @@ export function OpenRule({ draft, index, limits, editing }: Props) {
           <Word key={place} word={word} onPress={(part) => editing.open(draft.id, part)} />
         ))}
       </View>
-      {isOpen && (
-        <View style={styles.row}>
-          <IconButton
-            icon="up"
-            label="Move this rule up"
-            isDisabled={index === 0}
-            onPress={() => move(index - 1)}
-          />
-          <IconButton
-            icon="down"
-            label="Move this rule down"
-            isDisabled={index === drafts.length - 1}
-            onPress={() => move(index + 1)}
-          />
-          <View style={styles.wide}>
-            <Button isSnug label="Delete" onPress={() => editing.remove(draft.id)} />
-          </View>
-          <View style={styles.wide}>
-            <Button isSnug label="Done" onPress={() => editing.open(null)} />
-          </View>
-        </View>
-      )}
+      {isOpen && hasActionsInRule && <RuleActions editing={editing} />}
       {isOpen && finishedRule(draft) === null && (
         <Words size="small" tone="quiet">
           Unfinished: it is not saved and does not play until both blanks are filled.
@@ -88,18 +67,16 @@ function Word({ word, onPress }: { word: SentenceWord; onPress: (part: RulePart)
 
 const styles = StyleSheet.create({
   rule: { flex: 1, gap: 8, paddingVertical: 6 },
-  words: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 6 },
+  words: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', rowGap: 6, columnGap: 5 },
   plain: { paddingVertical: 4 },
   word: {
     minWidth: THUMB,
     minHeight: THUMB,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: 9,
+    paddingHorizontal: 8,
     paddingVertical: 4,
     borderWidth: 2,
   },
   pressed: { opacity: 0.45 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  wide: { flex: 1 },
 });

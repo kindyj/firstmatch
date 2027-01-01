@@ -3,6 +3,7 @@ import { useRef, useState, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { useLook } from '@/theme';
+import { Words } from '@/ui';
 
 import { finishedRule, moveDraft, type DraftRule } from './draft';
 import { dropIndex, type RowPlace } from './drag';
@@ -15,6 +16,8 @@ import type { RuleEditing } from './use-editing';
 type Props = {
   editing: RuleEditing;
   limits: BotLimits;
+  /** Whether the open rule holds its own buttons, where they have no place above the list. */
+  hasActionsInRule: boolean;
   /** What became of each finished rule on the turn in front, or none while that is not known. */
   notes: readonly RuleNote[];
   onDragging: (isDragging: boolean) => void;
@@ -25,11 +28,13 @@ type Props = {
 const UNFINISHED: RuleNote = { kind: 'unfinished', words: 'Unfinished', found: 'not played' };
 
 /** The whole bot in its order. While a rule is open, every rule can be dragged by its bars. */
-export function RuleList({ editing, limits, notes, onDragging, onPlace }: Props) {
+export function RuleList(props: Props) {
+  const { editing, limits, hasActionsInRule, notes, onDragging, onPlace } = props;
   const { colors } = useLook();
   const { drafts, openId } = editing;
   const places = useRef(new Map<number, RowPlace>());
   const [drag, setDrag] = useState<{ id: number; distance: number } | null>(null);
+  const [widestWord, setWidestWord] = useState(0);
   const rows = () => drafts.flatMap(({ id }) => places.current.get(id) ?? []);
 
   const moveTo = (id: number, toIndex: number) =>
@@ -42,6 +47,17 @@ export function RuleList({ editing, limits, notes, onDragging, onPlace }: Props)
   let finishedCount = 0;
   return (
     <View style={styles.list}>
+      {/* The longest word said beside a rule, out of sight: the column is made to fit it, in any
+          font and at any text size. One point is added, since the website rounds what it measures. */}
+      <View
+        aria-hidden
+        onLayout={({ nativeEvent }) => setWidestWord(nativeEvent.layout.width + 1)}
+        style={styles.measure}
+      >
+        <Words isBold size="tiny">
+          {UNFINISHED.words}
+        </Words>
+      </View>
       {drafts.map((draft, index) => {
         const isFinished = finishedRule(draft) !== null;
         const note = isFinished ? (notes[finishedCount] ?? null) : UNFINISHED;
@@ -62,6 +78,8 @@ export function RuleList({ editing, limits, notes, onDragging, onPlace }: Props)
               index={index}
               limits={limits}
               editing={editing}
+              hasActionsInRule={hasActionsInRule}
+              noteWidth={Math.max(LEAST_NOTE_WIDTH, widestWord)}
               note={openId === null ? note : null}
               bars={
                 openId === null ? null : (
@@ -102,14 +120,16 @@ function targetTop(rows: readonly RowPlace[], { id, distance }: { id: number; di
   return last === undefined ? 0 : last.top + last.height + (GAP - TARGET_HEIGHT) / 2;
 }
 
-type RuleProps = Pick<Props, 'editing' | 'limits'> & {
+type RuleProps = Pick<Props, 'editing' | 'limits' | 'hasActionsInRule'> & {
+  noteWidth: number;
   draft: DraftRule;
   index: number;
   note: RuleNote | null;
   bars: ReactNode;
 };
 
-function Rule({ draft, index, limits, editing, note, bars }: RuleProps) {
+function Rule({ draft, index, limits, editing, hasActionsInRule, ...others }: RuleProps) {
+  const { note, noteWidth, bars } = others;
   const isOpen = draft.id === editing.openId;
   const isFinished = finishedRule(draft) !== null;
   const isFired = note?.kind === 'fired';
@@ -122,10 +142,16 @@ function Rule({ draft, index, limits, editing, note, bars }: RuleProps) {
       isOpen={isOpen}
       isFired={isFired}
       isFaded={note?.kind === 'notRead'}
-      beside={bars ?? <Note note={note} />}
+      beside={bars ?? <Note note={note} width={noteWidth} />}
     >
       {isOpen || !isFinished ? (
-        <OpenRule draft={draft} index={index} limits={limits} editing={editing} />
+        <OpenRule
+          draft={draft}
+          index={index}
+          limits={limits}
+          editing={editing}
+          hasActionsInRule={hasActionsInRule}
+        />
       ) : (
         <ClosedRule
           sentence={sentence}
@@ -138,11 +164,13 @@ function Rule({ draft, index, limits, editing, note, bars }: RuleProps) {
   );
 }
 
+const LEAST_NOTE_WIDTH = 72;
 const GAP = 4;
 const TARGET_HEIGHT = 4;
 
 const styles = StyleSheet.create({
   list: { gap: GAP },
+  measure: { position: 'absolute', opacity: 0, pointerEvents: 'none' },
   held: { zIndex: 1 },
   target: {
     position: 'absolute',

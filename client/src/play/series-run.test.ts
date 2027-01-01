@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import { defaultDuelChallenge, rivals, type Bot } from '@firstmatch/shared';
 
 import { matchToWatch } from './match-to-watch.ts';
-import { runSeries, showMatch } from './series-run.ts';
+import { isWanted, nextMapsNumber, runSeries, showMatch } from './series-run.ts';
 
 const settings = { ...defaultDuelChallenge.settings, mapCount: 7 };
 const [opponent] = rivals;
@@ -50,4 +50,27 @@ test('a bot without a rule stands still and can be played', () => {
   const { outcome } = run([], 0);
   assert.equal(outcome.winCount, 0);
   assert.equal(outcome.bot.noRuleTurnCount + outcome.bot.stunnedTurnCount, outcome.turnCount);
+});
+
+test('while a rule is open no series is wanted, whatever was changed and saved', () => {
+  const first = run(weak, 0);
+  const wanted = { bot: better, openRuleId: 1, mapsNumber: 0 };
+  assert.ok(!isWanted(first, wanted));
+  assert.ok(!isWanted(null, wanted));
+  assert.ok(isWanted(first, { ...wanted, openRuleId: null }));
+});
+
+test('a series is wanted for other rules or other maps, and not for the same ones', () => {
+  const first = run(weak, 0);
+  const same = { bot: [...weak], openRuleId: null, mapsNumber: 0 };
+  assert.ok(isWanted(null, same));
+  assert.ok(!isWanted(first, same));
+  assert.ok(isWanted(first, { ...same, mapsNumber: 1 }));
+});
+
+test('asking twice for new maps gives the ones after those last played, not a set further', () => {
+  const first = run(weak, 4);
+  assert.equal(nextMapsNumber(first, false), 5);
+  assert.equal(nextMapsNumber(first, false), nextMapsNumber(showMatch(first, 2), false));
+  assert.equal(nextMapsNumber(run(weak, 5, first), true), 5);
 });

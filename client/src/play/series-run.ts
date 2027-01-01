@@ -35,6 +35,31 @@ export function practiceSeed(mapsNumber: number): number {
   return mixSeeds(PRACTICE_SEED, mapsNumber);
 }
 
+export type Wanted = {
+  /** The player's bot as it is saved, which a change to an open rule alters at once. */
+  readonly bot: Bot;
+  readonly openRuleId: number | null;
+  readonly mapsNumber: number;
+};
+
+/**
+ * Whether another series is to be played than the one in front. None is while a rule is open: a
+ * choice that is only passed over must not be played, or beat a rival.
+ */
+export function isWanted(run: SeriesRun | null, { bot, openRuleId, mapsNumber }: Wanted): boolean {
+  if (openRuleId !== null) return false;
+  const isSame = run?.mapsNumber === mapsNumber && JSON.stringify(run.bot) === JSON.stringify(bot);
+  return !isSame;
+}
+
+/**
+ * The set of maps "New maps" asks for: the one after the set in front. While nothing was seen of
+ * that one it is itself the new one, so a second press does not skip it.
+ */
+export function nextMapsNumber({ mapsNumber }: SeriesRun, isUnseen: boolean): number {
+  return isUnseen ? mapsNumber : mapsNumber + 1;
+}
+
 /**
  * Plays a bot over a set of maps. After a change of rules on the same maps, the same match stays in
  * front and the wins can be compared. Otherwise the match with the most to learn from is put there.

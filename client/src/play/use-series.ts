@@ -1,28 +1,22 @@
-import type { Bot } from '@firstmatch/shared';
 import { useEffect, useState } from 'react';
 
 import { practiceSettings } from '@/saved';
 
 import type { Opponent } from './opponent';
-import { runSeries, showMatch, type SeriesRun } from './series-run';
+import { isWanted, runSeries, showMatch, type SeriesRun, type Wanted } from './series-run';
 
-type Options = {
+type Options = Wanted & {
   opponent: Opponent;
-  /** The bot to play, or null while a rule is open: no series runs in the middle of a change. */
-  bot: Bot | null;
-  mapsNumber: number;
   onPlayed: (run: SeriesRun) => void;
 };
 
-/** Keeps a series of the bot in front. One runs when the bot or the maps are others than before. */
-export function useSeries({ opponent, bot, mapsNumber, onPlayed }: Options) {
+/** Keeps a series of the bot in front, and plays another as soon as one is wanted. */
+export function useSeries({ opponent, bot, openRuleId, mapsNumber, onPlayed }: Options) {
   const [run, setRun] = useState<SeriesRun | null>(null);
-  const wanted = JSON.stringify([mapsNumber, bot]);
-  const played = run === null ? null : JSON.stringify([run.mapsNumber, run.bot]);
-  const isRunning = bot !== null && wanted !== played;
+  const isRunning = isWanted(run, { bot, openRuleId, mapsNumber });
 
   useEffect(() => {
-    if (!isRunning || bot === null) return;
+    if (!isRunning) return;
     // A series holds the screen until it is over, so the words "Playing" are drawn first: the
     // frame asked for here comes before that drawing, and the timer after it.
     let timer: ReturnType<typeof setTimeout> | undefined;

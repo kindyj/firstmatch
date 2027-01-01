@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import { createDuelVocabulary, defaultDuelChallenge, type Rule } from '@firstmatch/shared';
 
 import { addBlank, botOf, deleteDraft, draftsOf, replaceDraft, type Drafts } from './draft.ts';
-import { botToPlay, change, open, ruleNumbersOf, startEditing, undo } from './editing.ts';
+import { addRule, change, forget, open, ruleNumbersOf, startEditing, undo } from './editing.ts';
 
 const vocabulary = createDuelVocabulary(defaultDuelChallenge.settings);
 const always = (action: string): Rule => ({
@@ -40,13 +40,34 @@ test('a rule that is deleted is not open any more, and undoing an addition close
   assert.equal(undo(open(change(start, added.drafts), added.id, null)).openId, null);
 });
 
-test('nothing is played while a rule is open', () => {
-  assert.equal(botToPlay(open(start, 1, null)), null);
-  assert.deepEqual(botToPlay(start), botOf(drafts));
-});
-
 test('an unfinished rule is not played, and the others keep their place on the screen', () => {
   const { drafts: withBlank } = addBlank(drafts, vocabulary);
-  assert.deepEqual(botToPlay(startEditing(withBlank)), botOf(drafts));
+  assert.deepEqual(botOf(withBlank), botOf(drafts));
   assert.deepEqual(ruleNumbersOf(withBlank), [1, 3]);
+});
+
+test('asking twice for a new rule gives one, and the second time opens it', () => {
+  const once = addRule(start, vocabulary);
+  assert.equal(once.drafts.length, 3);
+  assert.equal(once.openId, 3);
+  assert.deepEqual(addRule(once, vocabulary), once);
+  assert.deepEqual(addRule(open(once, null, null), vocabulary), once);
+});
+
+test('a blank rule that was begun does not stand in the way of another', () => {
+  const begun = change(
+    addRule(start, vocabulary),
+    withAction(addRule(start, vocabulary).drafts, 3, 'wait'),
+  );
+  assert.equal(addRule(begun, vocabulary).drafts.length, 4);
+});
+
+test('a rule taken out as if it was never there leaves every other change to undo', () => {
+  const { drafts: withBlank, id } = addBlank(drafts, vocabulary);
+  const changed = change(startEditing(withBlank), withAction(withBlank, 1, 'wait'));
+  const begun = change(changed, withAction(changed.drafts, id, 'goHome'));
+  const taken = forget(open(begun, id, null), id);
+  assert.equal(taken.openId, null);
+  assert.deepEqual(taken, { ...change(start, withAction(drafts, 1, 'wait')) });
+  assert.deepEqual(undo(taken), start);
 });

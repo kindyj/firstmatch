@@ -74,7 +74,7 @@ export function ClosedRule({
   );
 }
 
-export function Note({ note }: { note: RuleNote | null }) {
+export function Note({ note, width }: { note: RuleNote | null; width: number }) {
   const tone =
     note === null || note.kind === 'notRead' || note.kind === 'unfinished'
       ? 'quiet'
@@ -82,7 +82,7 @@ export function Note({ note }: { note: RuleNote | null }) {
         ? 'mine'
         : 'rival';
   return (
-    <View style={styles.note}>
+    <View style={[styles.note, { width }]}>
       {note !== null && (
         <>
           <Words isBold size="tiny" tone={tone}>
@@ -100,14 +100,14 @@ export function Note({ note }: { note: RuleNote | null }) {
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'stretch', gap: 6 },
+  row: { flexDirection: 'row', alignItems: 'stretch', gap: 4 },
   rule: {
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    gap: 6,
     paddingLeft: 8,
-    paddingRight: 6,
+    paddingRight: 4,
   },
   faded: { opacity: 0.75 },
   number: { minWidth: 16 },
@@ -118,5 +118,5 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingVertical: 5,
   },
-  note: { width: 72, justifyContent: 'center' },
+  note: { justifyContent: 'center' },
 });

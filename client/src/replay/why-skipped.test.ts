@@ -79,3 +79,23 @@ test('no reason is left empty in matches against every rival', () => {
     }
   }
 });
+
+test('beside a rule on a lead it says which bot is behind', () => {
+  const [rival] = rivals;
+  assert.ok(rival);
+  const bot = [when('wait', 'myLead', 'atLeast', 30), when('wait', 'rivalLead', 'atLeast', 30)];
+  const replay = replayMatch(settings, 3, { bot, rival: rival.bot });
+  const found = (rule: Rule, reading: number) => {
+    const [condition] = rule.conditions;
+    assert.ok(condition);
+    return verdictOf({ kind: 'doesNotFit', condition, reading }, rule, replay, 1, settings).found;
+  };
+  assert.deepEqual(
+    bot.map((rule) => found(rule, -5)),
+    ['you are 5 behind', 'rival is 5 behind'],
+  );
+  assert.deepEqual(
+    bot.map((rule) => found(rule, 1)),
+    ['1 point', '1 point'],
+  );
+});

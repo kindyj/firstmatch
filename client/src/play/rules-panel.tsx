@@ -28,6 +28,7 @@ type Props = {
   ruleNumbers: readonly number[];
   news: News | null;
   guide: { step: GuideStep; onSkip: () => void };
+  hasActionsInRule: boolean;
   scroll: ReturnType<typeof useListScroll>;
   onShow: (matchIndex: number) => void;
 };
@@ -35,6 +36,7 @@ type Props = {
 /** What scrolls under the field: the rules, and then all that is known of the series. */
 export function RulesPanel(props: Props) {
   const { run, opponent, limits, editing, notes, ruleNumbers, news, guide, scroll, onShow } = props;
+  const { hasActionsInRule } = props;
   const router = useRouter();
   const { drafts, openId } = editing;
   const rulesLeft = limits.maxRules - drafts.length;
@@ -44,10 +46,11 @@ export function RulesPanel(props: Props) {
       <UnsavedNotice />
       {news !== null && <NewsBox name={opponent.name} unlockedChecks={news.unlockedChecks} />}
       <Guide {...guide} />
-      <View onLayout={scroll.onListLayout}>
+      <View onLayout={scroll.onListLayout} style={styles.rules}>
         <RuleList
           editing={editing}
           limits={limits}
+          hasActionsInRule={hasActionsInRule}
           notes={notes}
           onDragging={scroll.setIsDragging}
           onPlace={(place) => {
@@ -131,6 +134,8 @@ function NewsBox({ name, unlockedChecks }: NewsBoxProps) {
 }
 
 const styles = StyleSheet.create({
+  // Above what follows it, so that a rule is seen while it is dragged past the end of the list.
+  rules: { zIndex: 1 },
   news: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 8, borderWidth: 2 },
   words: { flex: 1 },
 });

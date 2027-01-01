@@ -1,12 +1,13 @@
+import { useState } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 
 import {
   BotColumn,
   Controls,
   describeField,
-  describeTurn,
   Field,
   ScrubBar,
+  sentencesOf,
   type Told,
   type usePlayback,
 } from '@/replay';
@@ -52,21 +53,45 @@ export function StageField({ told, playback, size }: StageProps & { size: number
   );
 }
 
-const LINES = 2;
+const SENTENCE_LINES = 2;
 const LINE_HEIGHT = 19;
+/** The sentence takes this much at the normal text size, or more when its match needs more. */
+export const SENTENCE_HEIGHT = SENTENCE_LINES * LINE_HEIGHT;
+
+/**
+ * What happened this turn. It is as high as the longest sentence of the match needs, so that it is
+ * read whole and nothing under it moves as the match plays.
+ */
+function TurnSentence({ told, frameIndex }: { told: Told; frameIndex: number }) {
+  const { fontScale } = useWindowDimensions();
+  const [longestHeight, setLongestHeight] = useState(0);
+  const sentences = sentencesOf(told);
+  const longest = sentences.reduce((one, other) => (other.length > one.length ? other : one), '');
+  const minHeight = Math.max(SENTENCE_HEIGHT * fontScale, longestHeight);
+  return (
+    <View style={[styles.sentence, { minHeight }]}>
+      <Words isBold isCentered size="small">
+        {sentences[frameIndex] ?? ''}
+      </Words>
+      <View
+        aria-hidden
+        onLayout={({ nativeEvent }) => setLongestHeight(nativeEvent.layout.height)}
+        style={styles.measure}
+      >
+        <Words isBold isCentered size="small">
+          {longest}
+        </Words>
+      </View>
+    </View>
+  );
+}
 
 /** What happened this turn, the whole match as a bar, and the controls. */
 export function StageControls({ told, playback, moments }: StageProps) {
-  const { fontScale } = useWindowDimensions();
   const { frameIndex, goTo } = playback;
   return (
     <>
-      {/* Always as high as two lines, so that the field does not move as the match plays. */}
-      <View style={[styles.sentence, { height: LINES * LINE_HEIGHT * fontScale }]}>
-        <Words isBold isCentered size="small" numberOfLines={LINES}>
-          {describeTurn(frameIndex, told)}
-        </Words>
-      </View>
+      <TurnSentence told={told} frameIndex={frameIndex} />
       <ScrubBar
         replay={told.replay}
         frameIndex={frameIndex}
@@ -82,4 +107,5 @@ export function StageControls({ told, playback, moments }: StageProps) {
 const styles = StyleSheet.create({
   field: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4 },
   sentence: { justifyContent: 'center' },
+  measure: { position: 'absolute', top: 0, left: 0, right: 0, opacity: 0, pointerEvents: 'none' },
 });

@@ -4,14 +4,16 @@ import { test } from 'node:test';
 import {
   createDuelVocabulary,
   defaultDuelChallenge,
+  replayMatch,
+  rivals,
   type Bot,
   type BotFrame,
   type DuelEvent,
   type Replay,
 } from '@firstmatch/shared';
 
-import { describeField, describeTurn, type Told } from './describe-turn.ts';
-import type { MarkReason } from './marked-turn.ts';
+import { describeField, describeTurn, sentencesOf, type Told } from './describe-turn.ts';
+import { markedTurnOf, type MarkReason } from './marked-turn.ts';
 
 const { settings } = defaultDuelChallenge;
 const vocabulary = createDuelVocabulary(settings);
@@ -113,4 +115,32 @@ test('the field is told in words, for a person who does not see it', () => {
     describeField(frame, 'Magpie'),
     'You have 1 point and carry 2. Magpie has 4 points, carries 0 and is knocked over. On the field: 2 turnips, 1 gold.',
   );
+});
+
+test('standing still on the turn that decided the match is told with how long it lasted', () => {
+  assert.equal(tell({ reason: 'stoodStill' }), 'Turn 1: your bot has no rule to follow for 1 turn');
+});
+
+test('the sentence on a turn is short in matches against every rival', () => {
+  const starting: Bot = [{ join: 'and', conditions: [{ check: 'always' }], action: 'goToTurnip' }];
+  for (const mine of [starting, ...rivals.map((rival) => rival.bot)]) {
+    for (const rival of rivals) {
+      for (let seed = 1; seed <= 10; seed++) {
+        const replay = replayMatch(settings, seed, { bot: mine, rival: rival.bot });
+        const marked = markedTurnOf(replay, settings);
+        const ruleNumbers = mine.map((_, index) => index + 1);
+        const rivalName = rival.name;
+        const sentences = sentencesOf({
+          replay,
+          bot: mine,
+          rivalName,
+          vocabulary,
+          settings,
+          marked,
+          ruleNumbers,
+        });
+        for (const sentence of sentences) assert.ok(sentence.length <= 80, sentence);
+      }
+    }
+  }
 });

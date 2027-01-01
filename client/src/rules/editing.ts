@@ -1,6 +1,6 @@
-import type { Bot } from '@firstmatch/shared';
+import type { Vocabulary } from '@firstmatch/shared';
 
-import { botOf, finishedRule, type Drafts } from './draft.ts';
+import { addBlank, deleteDraft, finishedRule, type Drafts } from './draft.ts';
 
 /** The part of a rule whose choices are in front. */
 export type RulePart =
@@ -45,9 +45,33 @@ export function open(editing: Editing, openId: number | null, part: RulePart | n
   return { ...editing, openId, part };
 }
 
-/** The bot to play: none while a rule is open, so nothing is played before a change is finished. */
-export function botToPlay({ drafts, openId }: Editing): Bot | null {
-  return openId === null ? botOf(drafts) : null;
+/**
+ * Opens a new rule. One that is there with nothing in it yet is that new rule, so asking twice does
+ * not give two.
+ */
+export function addRule(editing: Editing, vocabulary: Vocabulary): Editing {
+  const untouched = editing.drafts.find(
+    ({ conditions, action }) => conditions.length === 0 && action === null,
+  );
+  if (untouched !== undefined) return open(editing, untouched.id, null);
+  const added = addBlank(editing.drafts, vocabulary);
+  return open(change(editing, added.drafts), added.id, null);
+}
+
+/** Takes a rule out as if it had never been there. The changes to the others can still be undone. */
+export function forget(editing: Editing, id: number): Editing {
+  const drafts = deleteDraft(editing.drafts, id);
+  const past = editing.past.map((before) => deleteDraft(before, id));
+  const openId = editing.openId === id ? null : editing.openId;
+  return {
+    drafts,
+    // A change to that rule alone has left nothing to undo.
+    past: past.filter(
+      (before, index) => JSON.stringify(before) !== JSON.stringify(past[index + 1] ?? drafts),
+    ),
+    openId,
+    part: openId === null ? null : editing.part,
+  };
 }
 
 /** Where each rule of the bot stands on the screen, counted from 1, unfinished ones included. */

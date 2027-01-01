@@ -10,7 +10,7 @@ import {
   type Vocabulary,
 } from '@firstmatch/shared';
 
-import { spilledPoints, type MarkedTurn, type MarkReason } from './marked-turn.ts';
+import { spilledPoints, stillTurnCount, type MarkedTurn, type MarkReason } from './marked-turn.ts';
 
 const countOf = (count: number, noun: string) => `${count} ${noun}${count === 1 ? '' : 's'}`;
 
@@ -37,7 +37,7 @@ function describeEvent(event: DuelEvent, frameIndex: number, told: Told): string
 }
 
 /** What is added on the turn that decided the match. */
-function describeMark(reason: MarkReason, { replay }: Told): string {
+function describeMark(reason: MarkReason, { replay, marked }: Told): string {
   const carried = replay.frames.at(-1)?.bots.left.bag.length ?? 0;
   switch (reason) {
     // All four are said with what happened on the turn.
@@ -49,9 +49,9 @@ function describeMark(reason: MarkReason, { replay }: Told): string {
     case 'leftInBag':
       return `the match ends with ${carried} still in your bag`;
     case 'stoodStill':
-      return 'no rule can be followed, and your bot stands still for a long time';
+      return `your bot has no rule to follow for ${countOf(stillTurnCount(replay, marked.frameIndex), 'turn')}`;
     case 'madeLevel':
-      return 'the scores are level for the last time';
+      return 'the scores stay level';
     case 'nobodyScored':
       return 'nobody scored in this match';
   }
@@ -74,6 +74,11 @@ function describeDeed(
     return 'no rule can be followed, so your bot stands still';
   }
   return `rule ${ruleNumbers[firedRuleIndex] ?? firedRuleIndex + 1}, ${describeAction(vocabulary, rule.action)}`;
+}
+
+/** Every sentence of a match, in its order. */
+export function sentencesOf(told: Told): readonly string[] {
+  return told.replay.frames.map((_, frameIndex) => describeTurn(frameIndex, told));
 }
 
 /** One sentence on a turn: what happened, or else which rule was followed. */

@@ -27,6 +27,10 @@ Practice was built on 2026-12-31 and its screens were redesigned on 2027-01-01. 
 - **A match takes about 30 seconds at the normal speed,** slows before the marked turn, holds there for 2 seconds, plays to its end and then rests on the marked turn. The speeds are half, normal, double and four times.
 - **It stops while a rule is open and when the app is left.** When the device asks for reduced motion it starts at rest on the marked turn.
 - **The sentence, the timeline and the controls are hidden while a rule is open.** The field keeps its place and size, and the rule gets the room.
+- **Under the field is the sentence on the turn, never cut.** It takes two lines, or as many as the longest sentence of the match needs, so nothing moves from turn to turn.
+- **A rival beaten earlier is still beaten when a later series is lost.** The header then says "Beat Plodder before".
+- **"New maps" asks for the set after the one in front.** Pressing it again before the first turn of the new maps has played changes nothing. With reduced motion no turn plays, so there a second press moves on another set.
+- **On the iPhone only the swipe from the edge goes back on this screen.** The swipe across the whole screen, which iOS 26 added, would take a drag along the timeline.
 - **The list scrolls to the rule that fired** until the player scrolls it.
 - **Below 560 points of height, counted at the normal text size, the whole screen scrolls** and the field does not stay in sight.
 - **Every match, the matches lost by rule and the turns each rule fired are under the rules.**
@@ -36,6 +40,8 @@ Practice was built on 2026-12-31 and its screens were redesigned on 2027-01-01. 
 
 - **Every change to a finished rule is saved at once.** "Undo" takes changes back until the player leaves the screen.
 - **A new rule starts blank, above a last rule that always fits.** While it has a blank it is neither saved nor played, and it says so. Leaving the screen drops it.
+- **Up, down, "Delete" and "Done" stand right under the field while a rule is open,** where the sentence comes back once it is closed. The second press of a double one then lands on words and not on another rule. On a low screen, where everything scrolls, they stand in the rule.
+- **"Add a rule" opens the rule that is still empty, if there is one,** and adds none.
 - **Choosing a check, an action or a join closes the sheet.** The sheet for a comparison and a number stays until "Done", since both are often changed.
 - **Numbers that mean nothing are not offered,** such as "holds at least 0". A saved bot or a code that has one still loads and plays.
 - **Rules are moved with a drag bar or with arrows,** which show while a rule is open.
@@ -45,7 +51,7 @@ Practice was built on 2026-12-31 and its screens were redesigned on 2027-01-01. 
 ## The first visit
 
 - **A new player's screen says that food scores only once it is carried home and that the bot has no rule that takes it home.** A blank rule stands first, and a line says which thing to press. It does not say what to choose.
-- **It shows while no rival is beaten and the bot is the one the game starts with,** so nothing more is stored. "Skip" hides it until the screen is opened again.
+- **It shows while no rival is beaten and the bot is the one the game starts with,** so nothing more is stored. It ends for good on that visit once the first rule is closed, the blank rule is deleted or "Skip" is pressed. "Skip" takes the blank rule away and leaves "Undo" as it was. If nothing was changed it shows again when the screen is opened again.
 
 ## Looks
 

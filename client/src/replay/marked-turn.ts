@@ -51,16 +51,24 @@ function largestOf(moments: readonly Moment[]): Moment | undefined {
   return moments.toSorted((one, other) => other.points - one.points)[0];
 }
 
+const isStill = ({ bots }: Replay['frames'][number]) =>
+  bots.left.firedRuleIndex === null && !bots.left.wasStunned;
+
+/** On how many turns in a row, from this one on, no rule could be followed. */
+export function stillTurnCount({ frames }: Replay, frameIndex: number): number {
+  const rest = frames.slice(frameIndex);
+  const end = rest.findIndex((frame) => !isStill(frame));
+  return end === -1 ? rest.length : end;
+}
+
 /** The start of the longest run of turns on which no rule could be followed. */
-function longestStill({ frames }: Replay): { frameIndex: number; turnCount: number } {
+function longestStill(replay: Replay): { frameIndex: number; turnCount: number } {
   let longest = { frameIndex: 0, turnCount: 0 };
-  let current = longest;
-  for (const [frameIndex, { bots }] of frames.entries()) {
-    const isStill = frameIndex > 0 && bots.left.firedRuleIndex === null && !bots.left.wasStunned;
-    if (!isStill) current = { frameIndex: 0, turnCount: 0 };
-    else if (current.turnCount === 0) current = { frameIndex, turnCount: 1 };
-    else current = { ...current, turnCount: current.turnCount + 1 };
-    if (current.turnCount > longest.turnCount) longest = current;
+  // Frame 0 is the start, on which no bot has decided anything yet.
+  for (let frameIndex = 1; frameIndex < replay.frames.length; frameIndex++) {
+    const turnCount = stillTurnCount(replay, frameIndex);
+    if (turnCount > longest.turnCount) longest = { frameIndex, turnCount };
+    frameIndex += turnCount;
   }
   return longest;
 }

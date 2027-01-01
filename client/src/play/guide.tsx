@@ -1,6 +1,5 @@
 import { StyleSheet, View } from 'react-native';
 
-import { Icon } from '@/art';
 import { useLook } from '@/theme';
 import { Button, Words } from '@/ui';
 
@@ -16,38 +15,43 @@ const stepWords: Readonly<Record<Exclude<GuideStep, 'over'>, string>> = {
 export function Guide({ step, onSkip }: { step: GuideStep; onSkip: () => void }) {
   const { colors, shape } = useLook();
   if (step === 'over') return null;
+  const hint = (
+    <Words isBold size="small">
+      {stepWords[step]}
+    </Words>
+  );
+  if (step !== 'firstBlank') return <View role="status">{hint}</View>;
   return (
-    <>
-      {step === 'firstBlank' && (
-        <View
-          style={[
-            styles.card,
-            styles.row,
-            {
-              borderColor: colors.line,
-              borderRadius: Math.min(shape.cornerRadius, 14),
-              backgroundColor: colors.raised,
-            },
-          ]}
-        >
-          <Words size="small" style={styles.words}>
-            Food scores only once it is carried home. This bot has no rule that takes it home.
-          </Words>
-          <Button isSnug label="Skip" onPress={onSkip} />
-        </View>
-      )}
-      <View role="status" style={styles.row}>
-        <Icon name="down" color={colors.danger} size={12} />
-        <Words isBold size="small" style={styles.words}>
-          {stepWords[step]}
+    <View
+      style={[
+        styles.card,
+        {
+          borderColor: colors.line,
+          borderRadius: Math.min(shape.cornerRadius, 14),
+          backgroundColor: colors.raised,
+        },
+      ]}
+    >
+      <View role="status" style={styles.words}>
+        {/* Short, so that both blanks of the rule under it are in sight on a small phone. */}
+        <Words size="tiny">
+          Food scores only at home. This bot has no rule that takes it there.
         </Words>
+        {hint}
       </View>
-    </>
+      <Button isSnug label="Skip" onPress={onSkip} />
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  card: { padding: 8, borderWidth: 1 },
+  card: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    paddingVertical: 4,
+    paddingHorizontal: 8,
+    borderWidth: 1,
+  },
   words: { flex: 1 },
 });

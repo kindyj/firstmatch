@@ -6,12 +6,11 @@ import type { Bot } from '@firstmatch/shared';
 import { guideStep, isNewPlayer } from './first-run.ts';
 
 const fresh: Bot = [{ join: 'and', conditions: [{ check: 'always' }], action: 'goToTurnip' }];
-const start = { id: 1, conditions: [{}], action: 'goToTurnip' };
-const rule = (conditionCount: number, action: string | null) => ({
-  id: 2,
+const blank = (conditionCount: number, action: string | null) => ({
   conditions: Array.from({ length: conditionCount }, () => ({})),
   action,
 });
+const first = blank(1, 'goToTurnip');
 
 test('a player is new until a rival is beaten or the bot has changed', () => {
   assert.ok(isNewPlayer({ defeatedRivalIds: [], bot: fresh }, fresh));
@@ -21,14 +20,19 @@ test('a player is new until a rival is beaten or the bot has changed', () => {
 });
 
 test('the walkthrough goes from one blank to the other, to Done, and ends', () => {
-  assert.equal(guideStep([rule(0, null), start], null, 1), 'firstBlank');
-  assert.equal(guideStep([rule(0, null), start], 2, 1), 'firstBlank');
-  assert.equal(guideStep([rule(1, null), start], 2, 1), 'otherBlank');
-  assert.equal(guideStep([rule(0, 'goHome'), start], null, 1), 'otherBlank');
-  assert.equal(guideStep([rule(1, 'goHome'), start], 2, 1), 'done');
-  assert.equal(guideStep([rule(1, 'goHome'), start], null, 1), 'over');
+  assert.equal(guideStep([blank(0, null), first], null, true), 'firstBlank');
+  assert.equal(guideStep([blank(0, null), first], 2, true), 'firstBlank');
+  assert.equal(guideStep([blank(1, null), first], 2, true), 'otherBlank');
+  assert.equal(guideStep([blank(0, 'goHome'), first], null, true), 'otherBlank');
+  assert.equal(guideStep([blank(1, 'goHome'), first], 2, false), 'done');
+  assert.equal(guideStep([blank(1, 'goHome'), first], null, false), 'over');
+});
+
+test('a second blank, after the first rule is written, does not bring the walkthrough back', () => {
+  assert.equal(guideStep([blank(1, 'goHome'), blank(0, null), first], null, false), 'over');
+  assert.notEqual(guideStep([blank(1, 'goHome'), blank(0, null), first], 3, false), 'firstBlank');
 });
 
 test('deleting the blank rule ends the walkthrough', () => {
-  assert.equal(guideStep([start], null, 1), 'over');
+  assert.equal(guideStep([first], null, true), 'over');
 });

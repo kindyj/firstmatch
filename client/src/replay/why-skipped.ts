@@ -34,7 +34,8 @@ function foundWords(check: string, reading: Reading): string {
       return reading === 0 ? 'the same' : reading > 0 ? 'heavier' : 'lighter';
     case 'myLead':
     case 'rivalLead':
-      return reading < 0 ? `behind by ${-reading}` : points;
+      if (reading >= 0) return points;
+      return `${check === 'myLead' ? 'you are' : 'rival is'} ${-reading} behind`;
     case 'turnsLeft':
       return `${reading} left`;
   }

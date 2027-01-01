@@ -1,16 +1,16 @@
 import { useState } from 'react';
 
 import { isBeaten, recordSeries } from '@/progress';
-import { botToPlay, useEditing } from '@/rules';
+import { useEditing } from '@/rules';
 import { freshGame, limitsOf, practiceSettings, useGame } from '@/saved';
 import { Words } from '@/ui';
 
-import { isNewPlayer } from './first-run';
+import { guideStep, isNewPlayer } from './first-run';
 import { MatchView } from './match-view';
 import { FRIEND_ID, type Opponent } from './opponent';
 import { SeriesHeader } from './series-header';
 import { describeSeries } from './series-words';
-import type { News, SeriesRun } from './series-run';
+import { nextMapsNumber, type News, type SeriesRun } from './series-run';
 import { useSeries } from './use-series';
 
 type Props = { opponent: Opponent; isInFront: boolean };
@@ -29,9 +29,14 @@ export function Duel({ opponent, isInFront }: Props) {
     hasBlank: isGuided,
     onSave: (bot) => update((current) => ({ ...current, bot })),
   });
+  const isNew = isNewPlayer(game, freshGame.bot);
+  const step = isGuided ? guideStep(editing.drafts, editing.openId, isNew) : 'over';
+  // For good: undoing the first rule, or adding another, does not bring it back.
+  if (isGuided && step === 'over') setIsGuided(false);
   const { run, isRunning, show } = useSeries({
     opponent,
-    bot: botToPlay(editing.editing),
+    bot: game.bot,
+    openRuleId: editing.openId,
     mapsNumber: game.seriesCount,
     onPlayed: ({ outcome, showingNumber }: SeriesRun) => {
       const recorded = recordSeries(game.defeatedRivalIds, opponent.id, outcome);
@@ -45,20 +50,27 @@ export function Duel({ opponent, isInFront }: Props) {
   const told =
     run === null || isRunning
       ? { count: `Playing ${practiceSettings.mapCount} matches`, verdict: opponent.name }
-      : describeSeries({ ...run, rivalName: opponent.name });
-  const header = (
+      : describeSeries({
+          ...run,
+          wasBeaten: game.defeatedRivalIds.includes(opponent.id),
+          rivalName: opponent.name,
+        });
+  const headerOver = (isUnseen: boolean) => (
     <SeriesHeader
       {...told}
       isWon={run !== null && !isRunning && isBeaten(run.outcome)}
       isEditing={editing.openId !== null}
       onUndo={editing.canUndo ? editing.undo : null}
-      onNewMaps={() => update((current) => ({ ...current, seriesCount: current.seriesCount + 1 }))}
+      onNewMaps={() => {
+        if (run === null) return;
+        update((current) => ({ ...current, seriesCount: nextMapsNumber(run, isUnseen) }));
+      }}
     />
   );
   if (run === null) {
     return (
       <>
-        {header}
+        {headerOver(true)}
         <Words role="status" isCentered>
           {`Your bot plays ${opponent.name}`}
         </Words>
@@ -67,7 +79,7 @@ export function Duel({ opponent, isInFront }: Props) {
   }
   return (
     <MatchView
-      header={header}
+      header={headerOver}
       run={run}
       opponent={opponent}
       limits={limits}
@@ -75,10 +87,13 @@ export function Duel({ opponent, isInFront }: Props) {
       isHeld={editing.openId !== null || isRunning || !isInFront}
       isStale={isRunning}
       news={news}
-      isGuided={isGuided}
-      onSkipGuide={() => {
-        editing.dropBlanks();
-        setIsGuided(false);
+      guide={{
+        step,
+        onSkip: () => {
+          const blank = editing.drafts.find(({ action }) => action === null);
+          if (blank !== undefined) editing.forget(blank.id);
+          setIsGuided(false);
+        },
       }}
       onShow={show}
     />

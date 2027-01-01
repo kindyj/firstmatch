@@ -12,24 +12,20 @@ export function isNewPlayer(game: Known, freshBot: Bot): boolean {
   );
 }
 
-type Written = {
-  readonly id: number;
-  readonly conditions: readonly unknown[];
-  readonly action: string | null;
-};
+type Written = { readonly conditions: readonly unknown[]; readonly action: string | null };
 
-/** Where a new player is: the blanks of the first rule, and then closing it, which plays it. */
+/**
+ * Where a new player is: the blanks of the first rule, and then closing it, which plays it. Once it
+ * says "over" the walkthrough has ended and is not asked about again.
+ */
 export function guideStep(
   drafts: readonly Written[],
   openId: number | null,
-  startingRuleCount: number,
+  isNew: boolean,
 ): GuideStep {
-  // The rule being written is the one that is open, or else the one with a blank.
-  const isBlank = ({ conditions, action }: Written) => conditions.length === 0 || action === null;
-  const unfinished = drafts.find(isBlank);
-  if (unfinished !== undefined) {
-    const isUntouched = unfinished.conditions.length === 0 && unfinished.action === null;
-    return isUntouched ? 'firstBlank' : 'otherBlank';
-  }
-  return drafts.length > startingRuleCount && openId !== null ? 'done' : 'over';
+  // The bot has changed, so what is said about it at the start no longer holds.
+  if (!isNew) return openId === null ? 'over' : 'done';
+  const blank = drafts.find(({ conditions, action }) => conditions.length === 0 || action === null);
+  if (blank === undefined) return 'over';
+  return blank.conditions.length === 0 && blank.action === null ? 'firstBlank' : 'otherBlank';
 }

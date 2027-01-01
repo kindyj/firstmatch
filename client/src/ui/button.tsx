@@ -72,6 +72,8 @@ type IconButtonProps = {
   onPress: () => void;
   isDisabled?: boolean;
   isMain?: boolean;
+  /** No larger than a thumb needs. */
+  isSnug?: boolean;
 };
 
 export function IconButton({
@@ -80,6 +82,7 @@ export function IconButton({
   onPress,
   isDisabled = false,
   isMain = false,
+  isSnug = false,
 }: IconButtonProps) {
   const { colors, shape } = useLook();
   return (
@@ -92,6 +95,7 @@ export function IconButton({
       style={({ pressed }) => [
         styles.icon,
         isMain && styles.wide,
+        isSnug && styles.small,
         {
           borderRadius: shape.buttonRadius,
           backgroundColor: isMain ? colors.accent : colors.raised,
@@ -141,6 +145,7 @@ const styles = StyleSheet.create({
   label: { flexShrink: 1 },
   icon: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
   wide: { width: 76 },
+  small: { width: THUMB, height: THUMB },
   faded: { opacity: 0.45 },
   card: { padding: 14, gap: 10 },
 });
