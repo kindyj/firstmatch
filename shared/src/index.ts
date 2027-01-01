@@ -10,7 +10,9 @@ export {
   describeRule,
   encodeBot,
   followRules,
+  isMatch,
   numbersOf,
+  offeredNumbers,
   restrictVocabulary,
   type ActionDefinition,
   type Bot,
@@ -28,6 +30,7 @@ export {
 } from './rules/index.ts';
 export {
   createDuelVocabulary,
+  createRuleReader,
   defaultDuelChallenge,
   duelChallengeSchema,
   duelLimits,
@@ -45,6 +48,8 @@ export {
   type ItemKind,
   type Replay,
   type ReplayFrame,
+  type RuleReader,
+  type RuleReading,
   type SeriesBots,
   type SeriesMatch,
   type SeriesOutcome,

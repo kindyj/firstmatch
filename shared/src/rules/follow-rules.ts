@@ -12,7 +12,8 @@ export type Situation<Move> = {
 
 export type FollowedRule<Move> = { readonly ruleIndex: number; readonly move: Move };
 
-function isMatch(reading: Reading, comparison: Comparison, number: number): boolean {
+/** Whether what a check finds compares so with a number. */
+export function isMatch(reading: Reading, comparison: Comparison, number: number): boolean {
   const amount = reading === 'nothing' ? Number.POSITIVE_INFINITY : reading;
   switch (comparison) {
     case 'atMost':
@@ -28,10 +29,16 @@ function isMatch(reading: Reading, comparison: Comparison, number: number): bool
   }
 }
 
-function fits<Move>(rule: Rule, situation: Situation<Move>): boolean {
-  const holds = ({ check, comparison, number = 0 }: Condition) =>
-    comparison === undefined || isMatch(situation.read(check), comparison, number);
-  return rule.join === 'or' ? rule.conditions.some(holds) : rule.conditions.every(holds);
+export function holds<Move>(
+  { check, comparison, number = 0 }: Condition,
+  situation: Situation<Move>,
+): boolean {
+  return comparison === undefined || isMatch(situation.read(check), comparison, number);
+}
+
+export function fits<Move>({ join, conditions }: Rule, situation: Situation<Move>): boolean {
+  const isHeld = (condition: Condition) => holds(condition, situation);
+  return join === 'or' ? conditions.some(isHeld) : conditions.every(isHeld);
 }
 
 /** Finds the first rule that fits and can be done, or null when there is none. */

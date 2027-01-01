@@ -1,3 +1,4 @@
+import { isMatch } from './follow-rules.ts';
 import type { Comparison } from './rule.ts';
 
 /** The numbers a condition may hold: from the minimum to the maximum, a step apart. */
@@ -5,6 +6,8 @@ export type NumberChoice = {
   readonly minimum: number;
   readonly maximum: number;
   readonly step: number;
+  /** The least the check can ever find, where there is one. */
+  readonly leastReading?: number;
   readonly unit?: { readonly one: string; readonly many: string };
 };
 
@@ -51,6 +54,21 @@ export function actionDefinition(vocabulary: Vocabulary, action: string): Action
 export function numbersOf({ minimum, maximum, step }: NumberChoice): number[] {
   const count = Math.floor((maximum - minimum) / step) + 1;
   return Array.from({ length: count }, (_, index) => minimum + index * step);
+}
+
+/**
+ * The numbers worth offering with a comparison: not those that always or never fit, such as a bag
+ * that holds less than 0. A bot that already has one of them is still legal.
+ */
+export function offeredNumbers(choice: NumberChoice, comparison: Comparison): number[] {
+  const { leastReading } = choice;
+  const numbers = numbersOf(choice);
+  if (leastReading === undefined) return numbers;
+  return numbers.filter(
+    (number) =>
+      isMatch(leastReading, comparison, number) !==
+        isMatch(Number.POSITIVE_INFINITY, comparison, number) || comparison === 'exactly',
+  );
 }
 
 /** The same vocabulary with only some checks, for a player who has not unlocked the rest. */

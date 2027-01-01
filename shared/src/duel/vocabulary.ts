@@ -54,7 +54,7 @@ export function createDuelVocabulary(settings: DuelSettings): Vocabulary {
       lessThan: 'holds less than',
       exactly: 'holds exactly',
     },
-    numbers: { minimum: 0, maximum: bagCapacityWeight, step: 1 },
+    numbers: { minimum: 0, maximum: bagCapacityWeight, step: 1, leastReading: 0 },
   };
   const lead = {
     comparisons: { atLeast: 'is at least', lessThan: 'is under' },

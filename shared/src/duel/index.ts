@@ -21,3 +21,4 @@ export {
   type SeriesMatch,
   type SeriesOutcome,
 } from './series.ts';
+export { createRuleReader, type RuleReader, type RuleReading } from './read-rules.ts';
