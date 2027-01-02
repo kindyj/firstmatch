@@ -90,7 +90,7 @@ export function describeTurn(frameIndex: number, told: Told): string {
   if (frameIndex === 0) return `Turn 0: ${mark === '' ? 'the match begins' : mark}`;
   const leader = frameIndex === markedFrameIndex ? leaderBy(reason) : null;
   // The one who takes the lead is told last, with that after it.
-  const events = frame.events.toSorted(
+  const events = [...frame.events].sort(
     (one, other) => Number(one.side === leader) - Number(other.side === leader),
   );
   const parts = [...events.map((event) => describeEvent(event, frameIndex, told)), mark];

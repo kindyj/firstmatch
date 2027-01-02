@@ -39,7 +39,7 @@ export function chooseSpread(
   const rivals = evenlyFrom(contenders, 6);
   // Playing a candidate out costs time, so only three for each place are.
   const sampled = evenlyFrom(
-    candidates.toSorted((a, b) => a.winShare - b.winShare),
+    [...candidates].sort((a, b) => a.winShare - b.winShare),
     wantedCount * 3,
   );
   for (const { bot } of sampled) {

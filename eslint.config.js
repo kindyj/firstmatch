@@ -46,6 +46,15 @@ const CONSOLE = {
   globals: ['console'],
   modules: bothSpellings('console'),
 };
+// Hermes, which runs the app on the iPhone, has no such function, and the app ends when one is
+// called. The types, Node and every browser do have it, so nothing else here reports it.
+const MISSING_ON_IPHONE = {
+  message: 'The iPhone has no toSorted. Sort a copy: [...list].sort(compare).',
+  syntax: [
+    "MemberExpression:matches([property.name='toSorted'], [property.value='toSorted'])",
+    "ObjectPattern > Property[key.name='toSorted']",
+  ],
+};
 const DATABASE = {
   message: 'Take the Database port instead.',
   modules: ['node:sqlite'],
@@ -245,10 +254,20 @@ export default defineConfig(
       ...forbid(NETWORK, CLOCK, DATABASE),
     },
   },
-  { files: ['shared/**', 'tooling/**'], rules: forbidOutsideServer(NETWORK, CLOCK, DATABASE) },
-  { files: ['client/src/**'], rules: forbidOutsideServer(NETWORK, CLOCK, DATABASE, CONSOLE) },
+  { files: ['tooling/**'], rules: forbidOutsideServer(NETWORK, CLOCK, DATABASE) },
+  {
+    files: ['shared/**'],
+    rules: forbidOutsideServer(NETWORK, CLOCK, DATABASE, MISSING_ON_IPHONE),
+  },
+  {
+    files: ['client/src/**'],
+    rules: forbidOutsideServer(NETWORK, CLOCK, DATABASE, CONSOLE, MISSING_ON_IPHONE),
+  },
   // The implementations behind the interfaces, each let off its own rule only.
-  { files: ['client/src/api/**'], rules: forbidOutsideServer(CLOCK, DATABASE, CONSOLE) },
+  {
+    files: ['client/src/api/**'],
+    rules: forbidOutsideServer(CLOCK, DATABASE, CONSOLE, MISSING_ON_IPHONE),
+  },
   { files: ['server/src/ports/system-clock.ts'], rules: forbid(NETWORK, DATABASE) },
   {
     files: ['server/src/ports/postgres/sign-in.ts'],

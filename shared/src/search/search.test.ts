@@ -72,7 +72,7 @@ test('the spread runs from weak to strong, with no bot in it twice', () => {
   const winShares = spread.map(({ winShare }) => winShare);
   assert.deepEqual(
     winShares,
-    winShares.toSorted((a, b) => a - b),
+    [...winShares].sort((a, b) => a - b),
   );
   assert.ok((winShares.at(-1) ?? 0) - (winShares[0] ?? 0) > 0.3, winShares.join(' '));
   assert.equal(new Set(spread.map(({ bot }) => JSON.stringify(bot))).size, spread.length);

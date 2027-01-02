@@ -48,7 +48,7 @@ function spillsOf(replay: Replay, side: Side, settings: Scoring): Moment[] {
 
 /** The one with the most points, and the earlier of two with as many. */
 function largestOf(moments: readonly Moment[]): Moment | undefined {
-  return moments.toSorted((one, other) => other.points - one.points)[0];
+  return [...moments].sort((one, other) => other.points - one.points)[0];
 }
 
 const isStill = ({ bots }: Replay['frames'][number]) =>
@@ -144,7 +144,7 @@ export function momentsOf(
   );
   return [...spillsOf(replay, 'left', settings), ...banks]
     .filter(({ frameIndex }) => frameIndex !== markedFrameIndex)
-    .toSorted((one, other) => other.points - one.points || one.frameIndex - other.frameIndex)
+    .sort((one, other) => other.points - one.points || one.frameIndex - other.frameIndex)
     .slice(0, MOST_MOMENTS)
-    .toSorted((one, other) => one.frameIndex - other.frameIndex);
+    .sort((one, other) => one.frameIndex - other.frameIndex);
 }
