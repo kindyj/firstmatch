@@ -346,3 +346,17 @@ test('allows a date made from a given instant, and a type from a network module'
   const type_import = "import type { Server } from 'node:http';\nexport type Running = Server;";
   assert.deepEqual(await reportedRules(type_import, FEATURE_FILE), []);
 });
+
+test('reports a function the engine on the iPhone does not have', async () => {
+  const sorted = 'export const sorted = [2, 1].toSorted();';
+  for (const path of [
+    'client/src/replay/a.ts',
+    'client/src/api/request.ts',
+    'shared/src/duel/a.ts',
+  ]) {
+    assert.deepEqual(await reportedRules(sorted, path), [SYNTAX], path);
+    const copied = 'export const sorted = [...[2, 1]].sort();';
+    assert.deepEqual(await reportedRules(copied, path), [], path);
+  }
+  assert.deepEqual(await reportedRules(sorted, FEATURE_FILE), []);
+});

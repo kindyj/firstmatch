@@ -93,6 +93,6 @@ export function pressedFrame(
   const pressed = frameAt(offset, width, lastFrameIndex);
   const distanceTo = (frameIndex: number) =>
     Math.abs((frameIndex / lastFrameIndex) * width - offset);
-  const nearest = moments.toSorted((one, other) => distanceTo(one) - distanceTo(other))[0];
+  const nearest = [...moments].sort((one, other) => distanceTo(one) - distanceTo(other))[0];
   return nearest !== undefined && distanceTo(nearest) <= SNAP_WIDTH ? nearest : pressed;
 }

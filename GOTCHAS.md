@@ -21,6 +21,10 @@ Traps already hit in the apps this one is built like. Read before acting; add on
 - **Call `request.get(name)` on the request; never destructure `get` from it.** Express reads the headers through `this`.
 - **An error thrown by a port must not have a `status` property.** `app.ts` takes a 4xx there for the visitor's own mistake: it answers with that status and logs nothing.
 
+## The iPhone's JavaScript engine lacks functions that Node and browsers have
+
+**Before calling a newer built-in function in `client/` or `shared/`, check that the iPhone's engine has it: a passing test, type check and browser do not show that.** The app there runs on Hermes, and calling a function it lacks ends the app. `toSorted` is missing from the Hermes of React Native 0.88.2 (sort a copy, `[...list].sort(compare)`, which lint asks for), while `toSpliced`, `toReversed` and `findLastIndex` are there. Hermes keeps the names of its built-ins as plain text, so search the engine inside a built app: unzip the `.ipa` and run `grep -c toSorted Payload/*.app/Frameworks/hermesvm.framework/hermesvm`, where 0 means it is missing. A match proves less: `findLast` is also found in `findLastIndex`, and a function of arrays may still be missing from typed arrays. Repeat that after an upgrade of Expo. The symptom was an app that closed as a rival was pressed. (2027-01-01.)
+
 ## The domain is a placeholder
 
 **Before hosting the website or sending mail: replace `firstmatch.example` everywhere it appears.** No domain is bought and the name is not decided (issue 9), so the app was made with a reserved name that reaches nothing. `grep -rIl firstmatch.example . --exclude-dir=node_modules` lists the files. The iPhone app's bundle identifier, `com.firstmatch.app`, was decided by the owner on 2026-12-31 and does not follow the domain; it is permanent once a build reaches App Store Connect. (2026-12-31.)

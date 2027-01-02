@@ -28,7 +28,7 @@ export function groupLost(matches: readonly LostMatch[]): LostGroup[] {
     .map(([by, lost]) => ({
       by,
       matchCount: lost.length,
-      worstMatchIndex: lost.toSorted((one, other) => other.gap - one.gap)[0]?.matchIndex ?? 0,
+      worstMatchIndex: [...lost].sort((one, other) => other.gap - one.gap)[0]?.matchIndex ?? 0,
     }))
-    .toSorted((one, other) => placeOf(one.by) - placeOf(other.by));
+    .sort((one, other) => placeOf(one.by) - placeOf(other.by));
 }

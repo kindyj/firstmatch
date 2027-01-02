@@ -141,7 +141,7 @@ export function setComparison(
     const { check, number } = condition;
     if (number === undefined) return { ...condition, comparison };
     const distanceTo = (offered: number) => Math.abs(offered - number);
-    const [nearest = number] = numbersFor(vocabulary, check, comparison).toSorted(
+    const [nearest = number] = [...numbersFor(vocabulary, check, comparison)].sort(
       (one, other) => distanceTo(one) - distanceTo(other),
     );
     return { ...condition, comparison, number: nearest };

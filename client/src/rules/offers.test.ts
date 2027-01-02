@@ -25,8 +25,8 @@ test('every check is either on offer or locked, with the rival that unlocks it',
     const all = [...offered, ...locked.flatMap(({ label }) => label.split(', '))];
     const known = Object.keys(whole.vocabulary.checks);
     assert.deepEqual(
-      all.toSorted(),
-      known.map((check) => describeCheck(whole.vocabulary, check)).toSorted(),
+      [...all].sort(),
+      known.map((check) => describeCheck(whole.vocabulary, check)).sort(),
     );
     assert.equal(locked[0]?.rivalName, rivals.slice(beaten).find((r) => r.unlocks.length)?.name);
   }
